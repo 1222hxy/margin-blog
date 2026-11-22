@@ -1,0 +1,252 @@
+{
+  "version": 2,
+  "defaults": {
+    "article": "yhklab",
+    "list": "yhklab"
+  },
+  "sections": {},
+  "assignments": {},
+  "overrides": {},
+  "packages": {},
+  "siteMap": {
+    "version": 1,
+    "retireLegacy": true,
+    "nodes": [
+      {
+        "id": "home",
+        "kind": "home",
+        "title": "首页",
+        "path": "/",
+        "template": "yhklab"
+      },
+      {
+        "id": "research",
+        "kind": "list",
+        "title": "研究",
+        "path": "/topics/research/",
+        "template": "yhklab",
+        "tags": [
+          "研究",
+          "research"
+        ],
+        "order": "newest"
+      },
+      {
+        "id": "research-detail",
+        "kind": "detail",
+        "title": "研究文章详情",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      },
+      {
+        "id": "products",
+        "kind": "list",
+        "title": "产品",
+        "path": "/topics/products/",
+        "template": "yhklab",
+        "tags": [
+          "产品",
+          "product",
+          "products"
+        ],
+        "order": "newest"
+      },
+      {
+        "id": "products-detail",
+        "kind": "detail",
+        "title": "产品文章详情",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      },
+      {
+        "id": "math",
+        "kind": "list",
+        "title": "数学",
+        "path": "/topics/math/",
+        "template": "yhklab",
+        "tags": [
+          "数学",
+          "math"
+        ],
+        "order": "newest"
+      },
+      {
+        "id": "math-detail",
+        "kind": "detail",
+        "title": "数学文章详情",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      },
+      {
+        "id": "computing",
+        "kind": "list",
+        "title": "计算机科学",
+        "path": "/topics/computing/",
+        "template": "yhklab",
+        "tags": [
+          "计算机科学",
+          "计算机",
+          "computing"
+        ],
+        "order": "newest"
+      },
+      {
+        "id": "computing-detail",
+        "kind": "detail",
+        "title": "计算机科学文章详情",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      },
+      {
+        "id": "network",
+        "kind": "list",
+        "title": "网络",
+        "path": "/topics/network/",
+        "template": "yhklab",
+        "tags": [
+          "网络",
+          "network"
+        ],
+        "order": "newest"
+      },
+      {
+        "id": "network-detail",
+        "kind": "detail",
+        "title": "网络文章详情",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      },
+      {
+        "id": "ai",
+        "kind": "list",
+        "title": "人工智能",
+        "path": "/topics/ai/",
+        "template": "yhklab",
+        "tags": [
+          "人工智能",
+          "AI",
+          "ai"
+        ],
+        "order": "newest"
+      },
+      {
+        "id": "ai-detail",
+        "kind": "detail",
+        "title": "人工智能文章详情",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      },
+      {
+        "id": "life",
+        "kind": "list",
+        "title": "生活",
+        "path": "/topics/life/",
+        "template": "yhklab",
+        "tags": [
+          "生活",
+          "life"
+        ],
+        "order": "newest"
+      },
+      {
+        "id": "life-detail",
+        "kind": "detail",
+        "title": "生活文章详情",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      },
+      {
+        "id": "detail",
+        "kind": "detail",
+        "title": "默认文章地址",
+        "path": "/posts/{slug}/",
+        "template": "yhklab",
+        "navigation": false
+      }
+    ],
+    "links": [
+      {
+        "id": "home-research",
+        "source": "home",
+        "target": "research"
+      },
+      {
+        "id": "research-detail-link",
+        "source": "research",
+        "target": "research-detail"
+      },
+      {
+        "id": "home-products",
+        "source": "home",
+        "target": "products"
+      },
+      {
+        "id": "products-detail-link",
+        "source": "products",
+        "target": "products-detail"
+      },
+      {
+        "id": "home-math",
+        "source": "home",
+        "target": "math"
+      },
+      {
+        "id": "math-detail-link",
+        "source": "math",
+        "target": "math-detail"
+      },
+      {
+        "id": "home-computing",
+        "source": "home",
+        "target": "computing"
+      },
+      {
+        "id": "computing-detail-link",
+        "source": "computing",
+        "target": "computing-detail"
+      },
+      {
+        "id": "home-network",
+        "source": "home",
+        "target": "network"
+      },
+      {
+        "id": "network-detail-link",
+        "source": "network",
+        "target": "network-detail"
+      },
+      {
+        "id": "home-ai",
+        "source": "home",
+        "target": "ai"
+      },
+      {
+        "id": "ai-detail-link",
+        "source": "ai",
+        "target": "ai-detail"
+      },
+      {
+        "id": "home-life",
+        "source": "home",
+        "target": "life"
+      },
+      {
+        "id": "life-detail-link",
+        "source": "life",
+        "target": "life-detail"
+      },
+      {
+        "id": "home-detail",
+        "source": "home",
+        "target": "detail"
+      }
+    ]
+  }
+}

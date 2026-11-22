@@ -1,7 +1,8 @@
 ---
 import Shell from "./Shell.astro";
 import { readingArticle } from "./readingArticle";
-import type { Entry } from "./blocks";
+import { readingProse } from "./readingProse";
+import type { Entry, recommendations } from "./blocks";
 import type { ArticleHeading, NativeComponent } from "../openai/types";
 
 interface Props {
@@ -12,6 +13,9 @@ interface Props {
   tools?: boolean;
   byline?: boolean;
   next?: boolean;
+  astroContent?: boolean;
+  relatedEntries?: typeof recommendations;
+  articleMeta?: { date: string; image?: string; structuredData: string };
 }
 const {
   entry,
@@ -21,9 +25,14 @@ const {
   tools = true,
   byline = true,
   next = true,
+  astroContent = false,
+  relatedEntries,
+  articleMeta,
 } = Astro.props;
-const body = (await Astro.slots.render("default")) ?? "";
-const article = readingArticle({ entry, body, sections, tools, byline, next });
+const options = { entry, sections, tools, byline, next, relatedEntries };
+const composeArticle = (body: string) =>
+  readingArticle({ ...options, body: astroContent ? readingProse(body, sections) : body });
+const fallback = astroContent ? undefined : composeArticle((await Astro.slots.render("default")) ?? "");
 ---
 
 <Shell
@@ -31,5 +40,9 @@ const article = readingArticle({ entry, body, sections, tools, byline, next });
   title={entry.title}
   description={entry.description}
   {mock}
-  body={article}
-/>
+  {articleMeta}
+  body={fallback}
+  renderArticle={astroContent ? composeArticle : undefined}
+>
+  {astroContent && <slot />}
+</Shell>

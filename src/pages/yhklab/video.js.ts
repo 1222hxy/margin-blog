@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { classicScript } from "../../themes/yhklab/classicScript";
 import icons from "../../themes/yhklab/components/video-icons.mjs?raw";
 import settings from "../../themes/yhklab/components/video-settings.mjs?raw";
 import controls from "../../themes/yhklab/components/video-controls.mjs?raw";
@@ -23,7 +24,7 @@ const definitions = [
   .join("\n");
 
 export const GET: APIRoute = () =>
-  new Response(
+  classicScript(
     `(() => {
 ${definitions}
 (globalThis.TURBOPACK ||= []).push([document.currentScript, ${runtime.moduleId}, chunk => {
@@ -41,5 +42,4 @@ ${definitions}
   chunk.s(['default', 0, View]);
 }]);
 })();`,
-    { headers: { "Content-Type": "application/javascript; charset=utf-8" } },
   );

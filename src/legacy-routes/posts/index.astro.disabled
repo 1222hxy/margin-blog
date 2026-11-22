@@ -1,0 +1,45 @@
+---
+import OpenAIList from "../../themes/openai/studio/List.astro";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import { published } from "../../lib/content";
+import { resolveRoute } from "../../../shared/studio-routing";
+import {
+  studioManifest,
+  templateModule,
+  publicPost,
+} from "../../lib/studio-templates";
+const posts = await published();
+const route = resolveRoute(studioManifest, { kind: "list" });
+const CustomList = templateModule("list", route.template);
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))];
+---
+
+{route.template === "openai" ? (
+  <OpenAIList posts={posts.map(publicPost)} {tags} />
+) : (
+  <Base title="全部文章">
+    {CustomList ? (
+      <CustomList posts={posts.map(publicPost)} {tags} />
+    ) : (
+      <>
+        <section class="page-heading">
+          <h1>文字里的世界。</h1>
+          <p>技术、生活，以及还没被分类的好奇心。</p>
+          <div class="tags">
+            {tags.map((t) => (
+              <a class="pill" href={"/tags/" + encodeURIComponent(t) + "/"}>
+                {t}
+              </a>
+            ))}
+          </div>
+        </section>
+        <div class="post-grid section">
+          {posts.map((post, index) => (
+            <PostCard post={post} index={index} />
+          ))}
+        </div>
+      </>
+    )}
+  </Base>
+)}

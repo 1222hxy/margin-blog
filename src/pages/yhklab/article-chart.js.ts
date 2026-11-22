@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { classicScript } from "../../themes/yhklab/classicScript";
 import source from "../../themes/yhklab/components/article-chart.mjs?raw";
 import {
   chartChunkId,
@@ -6,7 +7,7 @@ import {
 } from "../../themes/yhklab/components/chart-transport";
 
 export const GET: APIRoute = () =>
-  new Response(
+  classicScript(
     `(() => {
 ${source.replace("export function createArticleChart(", "function createArticleChart(")}
 (globalThis.TURBOPACK ||= []).push([document.currentScript, ${chartChunkId}, chunk => {
@@ -18,5 +19,4 @@ ${source.replace("export function createArticleChart(", "function createArticleC
   })]);
 }]);
 })();`,
-    { headers: { "Content-Type": "application/javascript; charset=utf-8" } },
   );

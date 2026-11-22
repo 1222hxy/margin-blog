@@ -1,0 +1,37 @@
+---
+import ReadingPage from "../ReadingPage.astro";
+import { brand } from "../config";
+import type { ArticleHeading } from "../../openai/types";
+import type { StudioArticleProps } from "../../../lib/studio-template-contract";
+import { dateLabel } from "../../../lib/content";
+
+type Props = StudioArticleProps & { structuredData: string };
+const { article, headings, related, structuredData } = Astro.props;
+const day = (iso: string) => dateLabel(new Date(iso)).replace(/^(\d+)\/(\d+)\/(\d+)$/, "$1年$2月$3日");
+const sectionHeadings: ArticleHeading[] = headings.flatMap(({ depth, slug, text }) =>
+  depth >= 2 && depth <= 5
+    ? [{ headlineTag: `h${depth}` as ArticleHeading["headlineTag"], id: slug, text }]
+    : [],
+);
+const entry = {
+  title: article.title,
+  description: article.description,
+  path: article.url,
+  date: day(article.date),
+  author: article.author === "你的名字" ? brand : article.author,
+  topic: article.section ?? article.tags[0] ?? "文章",
+};
+const relatedEntries = related.map((post) => ({
+  title: post.title,
+  url: post.url,
+  category: post.section ?? post.tags[0] ?? "文章",
+  date: day(post.date),
+  image: post.cover ?? "/yhklab/graph.svg",
+}));
+---
+
+<ReadingPage {entry} sections={sectionHeadings} {relatedEntries} astroContent
+  next={relatedEntries.length > 0} articleMeta={{ date: article.date, image: article.cover, structuredData }}>
+  {article.cover && <img src={article.cover} alt="" />}
+  <slot />
+</ReadingPage>

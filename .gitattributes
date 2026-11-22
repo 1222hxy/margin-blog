@@ -17,3 +17,7 @@
 # Preserve the byte offsets in generated PDF decks and render fixtures.
 /public/yhklab/decks/*.pdf binary
 /tests/fixtures/pdf-*-parity.pdf binary
+
+# Studio uses the exact bundled SVG bytes to address and verify cover assets.
+/studio/frontend/src/cover-presets/*.svg text eol=lf
+/public/studio-media/*.svg -text

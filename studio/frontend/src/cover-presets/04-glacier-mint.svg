@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Glacier Mint</title>
+  <defs>
+    <linearGradient id="base" x1="8" y1="39" x2="490" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#bbdccb"/>
+      <stop offset="0.36" stop-color="#85c9b8"/>
+      <stop offset="0.68" stop-color="#559fa8"/>
+      <stop offset="1" stop-color="#426a98"/>
+    </linearGradient>
+    <radialGradient id="glow-0">
+      <stop stop-color="#d7ebca"/><stop offset=".44" stop-color="#d7ebca" stop-opacity=".79"/>
+      <stop offset=".78" stop-color="#d7ebca" stop-opacity=".28"/><stop offset="1" stop-color="#d7ebca" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-1">
+      <stop stop-color="#335d8a"/><stop offset=".44" stop-color="#335d8a" stop-opacity=".79"/>
+      <stop offset=".78" stop-color="#335d8a" stop-opacity=".28"/><stop offset="1" stop-color="#335d8a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-2">
+      <stop stop-color="#68b9b7"/><stop offset=".44" stop-color="#68b9b7" stop-opacity=".79"/>
+      <stop offset=".78" stop-color="#68b9b7" stop-opacity=".28"/><stop offset="1" stop-color="#68b9b7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-3">
+      <stop stop-color="#94c5c2"/><stop offset=".44" stop-color="#94c5c2" stop-opacity=".79"/>
+      <stop offset=".78" stop-color="#94c5c2" stop-opacity=".28"/><stop offset="1" stop-color="#94c5c2" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ribbon-0" x="-192" y="-192" width="896" height="896" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="ribbon-1" x="-192" y="-192" width="896" height="896" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+    <filter id="ribbon-2" x="-192" y="-192" width="896" height="896" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="48"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".63" numOctaves="3" seed="73"/>
+      <feColorMatrix type="matrix" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 1"/>
+    </filter>
+  </defs>
+  <path fill="url(#base)" d="M0 0H512V512H0Z"/>
+  <ellipse cx="30" cy="107" rx="294" ry="215" transform="rotate(-28 30 107)" fill="url(#glow-0)" opacity="0.94"/>
+  <ellipse cx="460" cy="434" rx="303" ry="228" transform="rotate(-22 460 434)" fill="url(#glow-1)" opacity="0.98"/>
+  <ellipse cx="389" cy="74" rx="236" ry="192" transform="rotate(22 389 74)" fill="url(#glow-2)" opacity="0.8"/>
+  <ellipse cx="70" cy="449" rx="255" ry="150" transform="rotate(24 70 449)" fill="url(#glow-3)" opacity="0.78"/>
+  <path d="M-77 352 C25 386 121 300 200 261 C305 209 416 241 562 99 L577 164 C467 266 360 269 266 302 C151 343 63 434 -77 428 Z" fill="#b2ddd0" opacity="0.88" filter="url(#ribbon-0)"/>
+  <path d="M-32 328 C75 343 162 264 234 240 C339 204 402 225 497 170 C425 229 343 239 251 268 C164 296 67 373 -32 367 Z" fill="#d4e9d3" opacity="0.53" filter="url(#ribbon-1)"/>
+  <path d="M489 -66 C405 75 461 157 507 266 L606 415 L620 -69 Z" fill="#56869d" opacity="0.52" filter="url(#ribbon-2)"/>
+  <rect width="512" height="512" filter="url(#grain)" opacity=".19" style="mix-blend-mode:soft-light"/>
+</svg>

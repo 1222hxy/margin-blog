@@ -1,12 +1,13 @@
-import { published } from "../lib/content";
+import { studioSite } from "../lib/studio-site";
 export async function GET() {
+  const index = await studioSite();
   return Response.json(
-    (await published()).map((p) => ({
+    index.posts.map((p) => ({
       title: p.data.title,
       description: p.data.description,
       tags: p.data.tags,
       body: p.body || "",
-      url: "/posts/" + p.id + "/",
+      url: index.present(p).url,
     })),
   );
 }

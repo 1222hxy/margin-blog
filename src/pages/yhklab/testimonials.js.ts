@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { classicScript } from "../../themes/yhklab/classicScript";
 import card from "../../themes/yhklab/components/testimonial-card.mjs?raw";
 import controls from "../../themes/yhklab/components/testimonial-controls.mjs?raw";
 import state from "../../themes/yhklab/components/testimonial-state.mjs?raw";
@@ -10,7 +11,7 @@ const declarations = [card, controls, state, view]
   .join("\n");
 
 export const GET: APIRoute = () =>
-  new Response(
+  classicScript(
     `(() => {
 ${declarations}
 (globalThis.TURBOPACK ||= []).push([document.currentScript, ${runtime.moduleId}, chunk => {
@@ -24,5 +25,4 @@ ${declarations}
   chunk.s(['default', 0, view]);
 }]);
 })();`,
-    { headers: { "Content-Type": "application/javascript; charset=utf-8" } },
   );

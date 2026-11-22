@@ -1,3 +1,4 @@
+import publication from "../studio-publication.json";
 import { getCollection } from "astro:content";
 export async function published() {
   const markdown = (await getCollection("posts")).map((p) => ({
@@ -16,7 +17,7 @@ export async function published() {
     ids.add(p.id);
   }
   return all
-    .filter((p) => !p.data.draft)
+    .filter((p) => !p.data.draft && (!publication.siteMap?.retireLegacy || p.data.studioManaged))
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 export const dateLabel = (date: Date) =>

@@ -1,35 +1,152 @@
 ---
-import ArticlePage from '../../../themes/openai/ArticlePage.astro';
-import { referenceArticle, proseTemplates, paragraph, heading, Tabs, Testimonial } from '../../../themes/openai';
-import type { ArticleData } from '../../../themes/openai';
-const templates = proseTemplates(referenceArticle.bodyHtml);
-const sections = [
-  { text: '内容与排版', id: 'content', headlineTag: 'h2' as const },
-  { text: '原版标签控件', id: 'tabs', headlineTag: 'h2' as const },
-  { text: '原版引语组件', id: 'quote', headlineTag: 'h2' as const },
-];
-const tabs = Tabs({ id: 'theme-example', items: [
-  { id: 'structure', label: '结构', html: paragraph('页面由独立的导航、标题、工具栏、目录、正文、作者和页脚组成。', templates) },
-  { id: 'content-data', label: '内容', html: paragraph('修改文章数据即可替换标题、摘要、日期、分类、标签和正文，控件加载后仍保持新内容。', templates) },
-  { id: 'verification', label: '验证', html: paragraph('原始页面始终保留为基准。组件化不会放宽像素对拍的验收标准。', templates) },
-] });
-const article: ArticleData = {
-  ...referenceArticle,
-  title: '同一套主题，另一篇文章',
-  description: '把已经验证的页面拆为可以组合、替换内容和独立导出的主题。',
-  seoDescription: 'OpenAI 文章主题的参数化示例，保留原版排版与交互控制器。',
-  date: '2026年11月17日', author: '页间', path: '/themes/openai/example/',
-  canonicalUrl: new URL('/themes/openai/example/', Astro.site).href,
-  categories: [{ name: '主题', slug: 'theme' }], tags: [{ name: '组件', slug: 'components' }, { name: '复用', slug: 'reuse' }],
-  audio: false, related: false, headings: sections,
-  bodyHtml: paragraph('这是使用同一主题生成的另一篇文章。首页仍保留原始页面作为像素级对拍基准。', templates)
-    + heading(sections[0].text, sections[0].id, templates)
-    + paragraph('文章内容和视觉结构分别维护。默认字体、正文宽度、断点、间距和控件状态沿用原站资源。', templates)
-    + heading(sections[1].text, sections[1].id, templates)
-    + '<template data-openai-component="tabs"></template>'
-    + heading(sections[2].text, sections[2].id, templates)
-    + '<template data-openai-component="quote"></template>',
-  components: { tabs, quote: Testimonial() },
+import OpenAIArticle from "../../../themes/openai/studio/Article.astro";
+
+const article = {
+  slug: "openai-native-editorial",
+  url: "/themes/openai/example/",
+  title: "以原生组件重塑 OpenAI 风格阅读体验",
+  description:
+    "告别快照字符串替换与 Flight 字节流劫持，用纯 Astro、精确 Fluid Type Scale 与双模式设计系统还原极简克制的官网视觉。",
+  date: "2026-11-22T08:00:00.000Z",
+  tags: ["设计系统", "研究", "技术"],
+  section: "研究",
+  author: "YhkLab",
 };
+
+const headings = [
+  { depth: 2, slug: "design-tokens", text: "精确设计系统与双模式色板" },
+  { depth: 2, slug: "typography", text: "流式字阶与 12 列阅读网格" },
+  { depth: 3, slug: "fonts", text: "精简 OpenAI Sans 字体策略" },
+  { depth: 2, slug: "code-and-math", text: "代码、表格与长文排版细节" },
+  { depth: 2, slug: "architecture", text: "声明式网站地图无缝对接" },
+  { depth: 2, slug: "summary", text: "回归内容本身的克制美学" },
+];
+
+const related = [
+  {
+    slug: "fluid-typography-grid",
+    url: "/themes/openai/",
+    title: "流式字阶与 12 列网格的精密比例",
+    description: "从 375px 手机屏幕到 1440px 宽屏桌面的连续排版体验。",
+    date: "2026-11-18T08:00:00.000Z",
+    tags: ["设计系统"],
+    section: "设计",
+  },
+  {
+    slug: "math-and-code-clarity",
+    url: "/themes/openai/",
+    title: "公式、代码与长文阅读的静谧秩序",
+    description: "670px 最佳单行阅读宽度与左侧吸顶章节追踪。",
+    date: "2026-11-12T08:00:00.000Z",
+    tags: ["技术"],
+    section: "技术",
+  },
+  {
+    slug: "slow-notes-reflection",
+    url: "/themes/openai/",
+    title: "在高速迭代中保留思考与留白",
+    description: "用纯黑与纯白的精准对比，把注意力完全交还给文字本身。",
+    date: "2026-10-20T08:00:00.000Z",
+    tags: ["生活"],
+    section: "生活",
+  },
+];
+
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: article.title,
+  description: article.description,
+  datePublished: article.date,
+  mainEntityOfPage: new URL(article.url, Astro.site).href,
+}).replace(/</g, "\\u003c");
 ---
-<ArticlePage article={article} />
+
+<OpenAIArticle
+  {article}
+  {headings}
+  {related}
+  {structuredData}
+  currentPath="/themes/openai/example/"
+>
+  <p>
+    一套真正好用的博客主题，应当在工程上干净透明、在视觉上严丝合缝，并且能自然承接
+    Markdown、MDX、数学公式、代码块与交互式组件——而不是把整站抓取快照和第三方
+    Next.js 运行时生搬硬套进静态仓库。
+  </p>
+
+  <h2 id="design-tokens">精确设计系统与双模式色板</h2>
+  <p>
+    新版 OpenAI 主题直接提炼自官网真实 CSS Token：亮色模式采用纯白画布
+    <code>#ffffff</code> 与逐级透明黑（<code>primary-100</code> 至
+    <code>primary-4</code>）；暗色模式采用纯黑画布 <code>#000000</code> 与逐级透明白，彻底摒弃发灰发闷的廉价深色背景。
+  </p>
+  <blockquote>
+    <p>
+      克制的层级不需要多余阴影或霓虹装饰——仅凭精准的留白、字重对比与
+      <code>cubic-bezier(0, 0.56, 0.46, 1)</code> 缓动曲线，就能建立极高的信息密度与秩序感。
+    </p>
+  </blockquote>
+
+  <h2 id="typography">流式字阶与 12 列阅读网格</h2>
+  <p>
+    文章详情页延续 OpenAI 标志性的居中 Hero 与 <strong>670px</strong>
+    主阅读栏：桌面端左侧配备吸顶目录栏并随滚动实时高亮当前章节，右侧对称留白保持视线居中；移动端则在固定顶栏下方自动切换为可折叠目录条，单手即可快速跳转。
+  </p>
+
+  <h3 id="fonts">精简 OpenAI Sans 字体策略</h3>
+  <p>
+    字体目录经过完整瘦身，仅保留拉丁字符 10 个字重（Light 至 Bold 含斜体）与简体中文
+    <code>unicode-range</code> 按需分片，彻底移除阿拉伯语、西里尔语、希腊语、天城文等无关语种文件，兼顾原汁原味的字形气质与极速首屏加载。
+  </p>
+
+  <h2 id="code-and-math">代码、表格与长文排版细节</h2>
+  <p>
+    静态代码块自动附加顶部语言栏与一键复制按钮，并原生支持亮暗双主题语法高亮；数据表格在窄屏下自动横向滚动，避免撑破布局。
+  </p>
+
+  <pre data-language="ts"><code>{`export function fluidScale(minRem: number, maxRem: number): string {
+  const delta = maxRem - minRem;
+  return \`clamp(\${minRem}rem, calc(\${minRem}rem + \${delta} * ((100vw - 23.4375rem) / 66.5625)), \${maxRem}rem)\`;
+}`}</code></pre>
+
+  <table>
+    <thead>
+      <tr>
+        <th>维度</th>
+        <th>旧镜像方案</th>
+        <th>新版原生主题</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>渲染机制</td>
+        <td>快照字符串替换 + Flight 字节流劫持</td>
+        <td>纯 Astro 语义组件 + 原生 CSS</td>
+      </tr>
+      <tr>
+        <td>导航联动</td>
+        <td>写死 <code>/posts/</code> <code>/about/</code>（易 404）</td>
+        <td>自动同步网站地图 + 招牌悬停淡化</td>
+      </tr>
+      <tr>
+        <td>核心依赖</td>
+        <td>75MB+ <code>_next</code> / CDN 镜像垃圾</td>
+        <td>零第三方运行时，仅精简拉丁+简体字体</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="architecture">声明式网站地图无缝对接</h2>
+  <p>
+    顶栏主导航、下拉子菜单、移动端全屏抽屉与多栏页脚全部从
+    <code>src/studio-publication.json</code>
+    自动推导；按下 <code>⌘K</code> 或点击顶栏搜索即可实时检索全站公开文章。
+  </p>
+
+  <h2 id="summary">回归内容本身的克制美学</h2>
+  <p>
+    现在你可以在 Studio 的网站地图或模板设置中直接选用 <strong>openai</strong>
+    模板，无论是首页、专题列表还是长篇技术文章，都能获得统一、可靠且真正可长期维护的阅读体验。
+  </p>
+</OpenAIArticle>

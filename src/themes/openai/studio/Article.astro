@@ -1,0 +1,441 @@
+---
+import Shell from "./Shell.astro";
+import type { StudioArticleProps } from "../../../lib/studio-template-contract";
+import type { NavigationItem } from "../../../../shared/site-map";
+import { site } from "../../../config";
+import { cardArtworkStyle, formatOpenAIDate } from "./helpers";
+
+interface Props extends StudioArticleProps {
+  structuredData: string;
+  navigation?: NavigationItem[];
+  currentPath?: string;
+}
+
+const {
+  article,
+  headings,
+  related,
+  structuredData,
+  navigation,
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const toc = headings.filter(({ depth }) => depth >= 2 && depth <= 4);
+const formattedDate = formatOpenAIDate(article.date);
+const categories = article.section
+  ? [article.section]
+  : article.tags.slice(0, 2);
+const authorName =
+  article.author === "你的名字"
+    ? site.title.includes("·")
+      ? "YhkLab"
+      : site.title
+    : article.author;
+---
+
+<Shell
+  title={article.title}
+  description={article.description}
+  articleDate={article.date}
+  image={article.cover}
+  navigation={navigation}
+  currentPath={currentPath}
+>
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={structuredData}
+  />
+
+  <article class="oa-article">
+    <!-- Centered OpenAI Article Hero -->
+    <header class="oa-article-hero">
+      <div class="oa-article-hero-meta">
+        <time datetime={article.date}>{formattedDate}</time>
+        {
+          categories.map((cat) => (
+            <a href={"/tags/" + encodeURIComponent(cat) + "/"}>{cat}</a>
+          ))
+        }
+      </div>
+      <h1 class="oa-h1 oa-article-hero-title">{article.title}</h1>
+      {
+        article.description && (
+          <p class="oa-article-hero-subhead">{article.description}</p>
+        )
+      }
+    </header>
+
+    <!-- Reading Controls Bar (Reading time + Share) -->
+    <div class="oa-reading-controls-wrap">
+      <div class="oa-reading-controls">
+        <span class="oa-reading-time" id="oa-reading-time">阅读时间计算中</span>
+        <button
+          type="button"
+          class="oa-share-btn"
+          id="oa-share-btn"
+          aria-live="polite"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="M4.52 7.62a.875.875 0 0 1 1.244 1.232L4.67 9.957l-.003.003c-1.384 1.385-1.421 3.658.147 5.227 1.568 1.568 3.842 1.531 5.227.147l.002-.002 1.107-1.095a.875.875 0 0 1 1.231 1.243l-1.106 1.096c-2.105 2.1-5.485 2.062-7.698-.152s-2.251-5.592-.15-7.697z"
+            />
+            <path
+              fill="currentColor"
+              d="M11.881 6.881A.876.876 0 0 1 13.12 8.12l-5 5a.876.876 0 0 1-1.24-1.24z"
+            />
+            <path
+              fill="currentColor"
+              d="M8.726 3.425c2.105-2.1 5.485-2.063 7.698.15s2.252 5.594.15 7.699L15.48 12.38a.875.875 0 0 1-1.244-1.231l1.095-1.107.003-.002c1.384-1.385 1.421-3.659-.147-5.227s-3.842-1.53-5.227-.147l-.003.003-1.106 1.095a.875.875 0 0 1-1.23-1.244z"
+            />
+          </svg>
+          <span id="oa-share-label">分享</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Optional Wide Cover Figure -->
+    {
+      article.cover && (
+        <figure class="oa-article-cover">
+          <img
+            src={article.cover}
+            alt={article.title}
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+      )
+    }
+
+    <!-- Mobile Sticky Collapsible TOC -->
+    {
+      toc.length > 0 && (
+        <nav
+          class="oa-mobile-toc"
+          id="oa-mobile-toc"
+          data-open="false"
+          aria-label="目录"
+        >
+          <button
+            type="button"
+            class="oa-mobile-toc-btn"
+            id="oa-mobile-toc-btn"
+            aria-expanded="false"
+          >
+            <span class="oa-mobile-toc-label" id="oa-mobile-toc-current">
+              {toc[0].text}
+            </span>
+            <svg
+              class="oa-mobile-toc-chevron"
+              width="12"
+              height="12"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M3.5 6L8 10.5L12.5 6"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <div class="oa-mobile-toc-panel">
+            <div>
+              <ul class="oa-mobile-toc-list">
+                {toc.map((h, i) => (
+                  <li data-depth={h.depth}>
+                    <a
+                      href={"#" + encodeURIComponent(h.slug)}
+                      data-toc-link={h.slug}
+                      aria-current={i === 0 ? "true" : "false"}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </nav>
+      )
+    }
+
+    <!-- 12-Column Reading Grid: Sticky Left TOC + Centered 670px Prose -->
+    <div class:list={["oa-reading-layout", { "has-toc": toc.length > 0 }]}>
+      {
+        toc.length > 0 && (
+          <aside class="oa-desktop-toc">
+            <nav class="oa-desktop-toc-inner" aria-label="目录">
+              <div class="oa-desktop-toc-title">目录</div>
+              <ul>
+                {toc.map((h, i) => (
+                  <li data-depth={h.depth}>
+                    <a
+                      href={"#" + encodeURIComponent(h.slug)}
+                      data-toc-link={h.slug}
+                      aria-current={i === 0 ? "true" : "false"}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </aside>
+        )
+      }
+
+      <div class="oa-reading-column">
+        <div class="oa-prose" id="article-body">
+          <slot />
+        </div>
+      </div>
+
+      {toc.length > 0 && <div aria-hidden="true" />}
+    </div>
+
+    <!-- Author & Tags Citations Block (OpenAI AuthorBlock.html parity) -->
+    <div class="oa-citations-wrap">
+      <section id="citations" class="oa-citations" aria-label="标签与作者">
+        <div class="oa-citations-inner">
+          {
+            article.tags.length > 0 && (
+              <ul class="oa-citations-tags">
+                {article.tags.map((tag) => (
+                  <li>
+                    <a href={"/tags/" + encodeURIComponent(tag) + "/"}>{tag}</a>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+          <div>
+            <h2 class="oa-citations-author-label">作者</h2>
+            <div class="oa-citations-author-name">{authorName}</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Related Articles ("继续阅读" — OpenAI RelatedArticles.html parity) -->
+    {
+      related.length > 0 && (
+        <section class="oa-related-section" aria-label="继续阅读">
+          <div class="oa-related-head">
+            <h2 class="oa-h4">继续阅读</h2>
+            <a class="oa-related-all" href="/">
+              查看全部
+            </a>
+          </div>
+          <div class="oa-related-track">
+            {related.slice(0, 3).map((post) => {
+              const cat = post.section || post.tags[0] || "文章";
+              return (
+                <article class="oa-card">
+                  <div class="oa-card-media">
+                    <div class="oa-card-media-inner">
+                      {post.cover ? (
+                        <img
+                          src={post.cover}
+                          alt={post.title}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div
+                          class="oa-art-surface"
+                          style={cardArtworkStyle(post.slug)}
+                        >
+                          <span class="oa-art-label">{cat}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <a class="oa-card-link" href={post.url}>
+                    <h3 class="oa-h5 oa-card-title">{post.title}</h3>
+                    <div class="oa-card-meta">
+                      <span class="oa-card-meta-cat">{cat}</span>
+                      <time
+                        class="oa-card-meta-date"
+                        datetime={post.date}
+                      >
+                        {formatOpenAIDate(post.date)}
+                      </time>
+                    </div>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  <!-- Image Lightbox -->
+  <div
+    class="oa-lightbox"
+    id="oa-lightbox"
+    data-open="false"
+    aria-hidden="true"
+    role="dialog"
+    aria-label="放大查看图片"
+  >
+    <img id="oa-lightbox-img" src="" alt="" />
+  </div>
+
+  <script is:inline>
+    (() => {
+      const body = document.getElementById("article-body");
+
+      // 1. Reading time estimate
+      const rtEl = document.getElementById("oa-reading-time");
+      if (body && rtEl) {
+        const text = body.textContent || "";
+        const cjk = (text.match(/[\u4e00-\u9fff]/g) || []).length;
+        const words = (text.replace(/[\u4e00-\u9fff]/g, " ").match(/\S+/g) || [])
+          .length;
+        const mins = Math.max(1, Math.round(cjk / 380 + words / 220));
+        rtEl.textContent = `约 ${mins} 分钟阅读`;
+      }
+
+      // 2. Share / Copy link button
+      const shareBtn = document.getElementById("oa-share-btn");
+      const shareLabel = document.getElementById("oa-share-label");
+      shareBtn?.addEventListener("click", async () => {
+        const url = window.location.href;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(url);
+          }
+          if (shareLabel) {
+            shareLabel.textContent = "已复制链接";
+            setTimeout(() => {
+              shareLabel.textContent = "分享";
+            }, 2200);
+          }
+        } catch {}
+      });
+
+      // 3. Mobile TOC toggle
+      const mobileToc = document.getElementById("oa-mobile-toc");
+      const mobileTocBtn = document.getElementById("oa-mobile-toc-btn");
+      const mobileTocCurrent = document.getElementById("oa-mobile-toc-current");
+      const setMobileToc = (open) => {
+        if (!mobileToc || !mobileTocBtn) return;
+        mobileToc.dataset.open = String(open);
+        mobileTocBtn.setAttribute("aria-expanded", String(open));
+      };
+      mobileTocBtn?.addEventListener("click", () => {
+        setMobileToc(mobileToc?.dataset.open !== "true");
+      });
+      mobileToc?.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => setMobileToc(false));
+      });
+
+      // 4. Active TOC tracking via IntersectionObserver
+      const tocLinks = [...document.querySelectorAll("[data-toc-link]")];
+      if (tocLinks.length && body) {
+        const slugs = [...new Set(tocLinks.map((a) => a.getAttribute("data-toc-link")))];
+        const headings = slugs
+          .map((slug) => slug && document.getElementById(slug))
+          .filter(Boolean);
+
+        const setActive = (slug) => {
+          if (!slug) return;
+          tocLinks.forEach((a) => {
+            const match = a.getAttribute("data-toc-link") === slug;
+            a.setAttribute("aria-current", String(match));
+            if (match && mobileTocCurrent) {
+              mobileTocCurrent.textContent = a.textContent || "";
+            }
+          });
+        };
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: "-90px 0px -65% 0px", threshold: [0, 1] },
+        );
+        headings.forEach((h) => observer.observe(h));
+      }
+
+      // 5. Enhance static code blocks with language label & copy button (skip astro-island)
+      if (body) {
+        body.querySelectorAll("pre").forEach((pre) => {
+          if (pre.closest("astro-island") || pre.parentElement?.classList.contains("oa-code-wrap"))
+            return;
+          const wrap = document.createElement("div");
+          wrap.className = "oa-code-wrap";
+          const lang =
+            pre.getAttribute("data-language") ||
+            pre.querySelector("code")?.className.match(/language-(\S+)/)?.[1] ||
+            "code";
+          const bar = document.createElement("div");
+          bar.className = "oa-code-bar";
+          const label = document.createElement("span");
+          label.textContent = lang;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "oa-code-copy";
+          btn.textContent = "复制";
+          btn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(pre.textContent || "");
+              btn.textContent = "已复制";
+              setTimeout(() => {
+                btn.textContent = "复制";
+              }, 1800);
+            } catch {}
+          });
+          bar.append(label, btn);
+          pre.parentNode?.insertBefore(wrap, pre);
+          wrap.append(bar, pre);
+        });
+
+        // 6. Image lightbox for static prose images
+        const lightbox = document.getElementById("oa-lightbox");
+        const lightboxImg = document.getElementById("oa-lightbox-img");
+        const setLightbox = (open, src = "", alt = "") => {
+          if (!lightbox || !lightboxImg) return;
+          if (open) {
+            lightboxImg.src = src;
+            lightboxImg.alt = alt;
+          }
+          lightbox.dataset.open = String(open);
+          lightbox.setAttribute("aria-hidden", String(!open));
+        };
+        body.querySelectorAll("img").forEach((img) => {
+          if (img.closest("astro-island") || img.closest("a")) return;
+          img.addEventListener("click", () => {
+            setLightbox(true, img.currentSrc || img.src, img.alt || "");
+          });
+        });
+        lightbox?.addEventListener("click", () => setLightbox(false));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && lightbox?.dataset.open === "true") {
+            setLightbox(false);
+          }
+        });
+      }
+    })();
+  </script>
+</Shell>

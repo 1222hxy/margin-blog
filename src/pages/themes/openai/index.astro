@@ -1,0 +1,78 @@
+---
+import OpenAIList from "../../../themes/openai/studio/List.astro";
+import type { StudioPublicPost } from "../../../lib/studio-template-contract";
+
+const samplePosts: StudioPublicPost[] = [
+  {
+    slug: "openai-native-editorial",
+    url: "/themes/openai/example/",
+    title: "以原生组件重塑 OpenAI 风格阅读体验",
+    description:
+      "告别快照字符串替换与 Flight 字节流劫持，用纯 Astro、精确 Fluid Type Scale 与双模式设计系统还原极简克制的官网视觉。",
+    date: "2026-11-22T08:00:00.000Z",
+    tags: ["设计系统", "研究", "技术"],
+    section: "研究",
+  },
+  {
+    slug: "fluid-typography-grid",
+    url: "/themes/openai/example/#typography",
+    title: "流式字阶与 12 列网格的精密比例",
+    description:
+      "从 375px 手机屏幕到 1440px 宽屏桌面，用连续 clamp 公式让标题、正文与目录在每个断点都保持克制呼吸感。",
+    date: "2026-11-18T08:00:00.000Z",
+    tags: ["设计系统", "数学"],
+    section: "设计",
+  },
+  {
+    slug: "math-and-code-clarity",
+    url: "/themes/openai/example/#code-and-math",
+    title: "公式、代码与长文阅读的静谧秩序",
+    description:
+      "670px 最佳单行阅读宽度、左侧吸顶章节追踪、Shiki 双色代码高亮与 KaTeX 数学排版的融合实践。",
+    date: "2026-11-12T08:00:00.000Z",
+    tags: ["技术", "计算机科学"],
+    section: "技术",
+  },
+  {
+    slug: "self-hosted-cjk-fonts",
+    url: "/themes/openai/example/#fonts",
+    title: "中英文混排与自托管字体分片策略",
+    description:
+      "仅保留拉丁 OpenAI Sans 与简体中文 unicode-range 分片，剔除冗余语种与镜像包袱，实现极速按需加载。",
+    date: "2026-11-05T08:00:00.000Z",
+    tags: ["技术", "网络"],
+    section: "工程",
+  },
+  {
+    slug: "studio-sitemap-topology",
+    url: "/themes/openai/example/#architecture",
+    title: "声明式网站地图与动态导航同步",
+    description:
+      "导航栏、多栏页脚与栏目页均由网站地图自动驱动，杜绝写死死链，一套模板无缝承接首页、列表与文章详情。",
+    date: "2026-10-29T08:00:00.000Z",
+    tags: ["产品", "技术"],
+    section: "产品",
+  },
+  {
+    slug: "slow-notes-reflection",
+    url: "/themes/openai/example/#summary",
+    title: "在高速迭代中保留思考与留白",
+    description:
+      "好的博客主题应当退居内容之后，用纯黑与纯白的精准对比，把注意力完全交还给文字本身。",
+    date: "2026-10-20T08:00:00.000Z",
+    tags: ["生活", "随笔"],
+    section: "生活",
+  },
+];
+
+const tags = [...new Set(samplePosts.flatMap((p) => p.tags))];
+---
+
+<OpenAIList
+  posts={samplePosts}
+  tags={tags}
+  isHome={true}
+  title="OpenAI 风格主题预览"
+  description="纯原生 Astro 复刻的 OpenAI 官网设计系统：首页精选、Newsroom 网格与列表双视图、实时标签筛选与双模式主题。"
+  currentPath="/themes/openai/"
+/>

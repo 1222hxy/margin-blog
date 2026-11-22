@@ -3,6 +3,8 @@ import { z } from "zod";
 import { glob } from "astro/loaders";
 import { layouts } from "./config";
 const postSchema = z.object({
+  studioManaged: z.boolean().default(false),
+  studioDraftId: z.string().optional(),
   title: z.string(),
   description: z.string(),
   date: z.coerce.date(),
@@ -10,6 +12,7 @@ const postSchema = z.object({
   cover: z.string().optional(),
   draft: z.boolean().default(false),
   template: z.enum(layouts).optional(),
+  section: z.string().max(100).optional(),
 });
 const tsxPosts = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/tsx" }),
@@ -28,15 +31,7 @@ const tsxPosts = defineCollection({
 });
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    date: z.coerce.date(),
-    tags: z.array(z.string()).default([]),
-    cover: z.string().optional(),
-    draft: z.boolean().default(false),
-    template: z.enum(layouts).optional(),
-  }),
+  schema: postSchema,
 });
 const projects = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),

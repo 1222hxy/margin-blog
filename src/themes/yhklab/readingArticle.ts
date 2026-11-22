@@ -21,6 +21,23 @@ interface ReadingArticleOptions {
   tools: boolean;
   byline: boolean;
   next: boolean;
+  relatedEntries?: typeof recommendations;
+}
+
+function readingParts(
+  entry: Entry,
+  sections: ArticleHeading[],
+  tools = true,
+  byline = true,
+) {
+  return {
+    header: entryHeader(entry),
+    controls: tools
+      ? `<div class="contents" data-yhk-share>${part("ReadingControls")}</div>`
+      : "",
+    outline: readingContents(sections),
+    author: byline ? author(entry) : "",
+  };
 }
 
 // Give the shared document renderer one article root. Inlining a rendered
@@ -32,17 +49,15 @@ export function readingArticle({
   tools,
   byline,
   next,
+  relatedEntries = recommendations,
 }: ReadingArticleOptions) {
-  const controls = tools
-    ? `<div class="contents" data-yhk-share>${part("ReadingControls")}</div>`
-    : "";
-  const outline = readingContents(sections);
+  const parts = readingParts(entry, sections, tools, byline);
   return (
     `<article class="${articleClass}">` +
-    `<div class="flex flex-col gap-[inherit]">${entryHeader(entry)}${controls}</div>` +
-    `<div class="${gridClass}">${outline}<div data-toc-content="" class="${bodyGrid}" id="article-body">${body}</div></div>` +
-    (byline ? author(entry) : "") +
-    (next ? related(recommendations) : "") +
+    `<div class="flex flex-col gap-[inherit]">${parts.header}${parts.controls}</div>` +
+    `<div class="${gridClass}">${parts.outline}<div data-toc-content="" class="${bodyGrid}" id="article-body">${body}</div></div>` +
+    parts.author +
+    (next ? related(relatedEntries) : "") +
     "</article>"
   );
 }

@@ -8,7 +8,7 @@ import {
 import { ArticleHero } from "../openai/components/ArticleHero";
 import { AuthorBlock } from "../openai/components/AuthorBlock";
 import { attr, escapeHtml as e, nodes, replaceInner } from "../openai/lib/html";
-import { articlePath, brand, nav } from "./config";
+import { brand, nav } from "./config";
 export const part = (name: string) =>
   blueprint.find((p) => p.name === name)!.html;
 const tmpl = proseTemplates(referenceArticle.bodyHtml);
@@ -114,25 +114,6 @@ export function related(
   );
 }
 export const recommendations = [
-  {
-    title: "从一张图开始，记录一次研究",
-    url: articlePath,
-    category: "研究 · Mock",
-    date: "2026年11月18日",
-    image: "/yhklab/graph.svg",
-  },
-  {
-    title: "Folio · 研究笔记台",
-    url: "/products/folio/",
-    category: "产品 · Mock",
-    date: "2026年11月18日",
-    image: "/yhklab/notes.svg",
-  },
-  {
-    title: "数学笔记",
-    url: "/topics/math/",
-    category: "数学",
-    date: "专题",
-    image: "/yhklab/matrix.svg",
-  },
-];
+  ...nav.map(([title, url]) => ({ title, url, category: "栏目", date: "", image: "/yhklab/graph.svg" })),
+  { title: "Folio · 研究笔记台", url: "/products/folio/", category: "产品 · Mock", date: "", image: "/yhklab/notes.svg" },
+].slice(0, 3);

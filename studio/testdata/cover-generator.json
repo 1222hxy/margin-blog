@@ -1,0 +1,182 @@
+[
+  {
+    "options": {
+      "palette": 0,
+      "seed": 0,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "d1357fa640ad64c8ce003e156c913c32de30eeae6fee2074d94b973c3195eb66"
+  },
+  {
+    "options": {
+      "palette": 0,
+      "seed": 1,
+      "flow": 100,
+      "softness": 0,
+      "grain": 100
+    },
+    "sha": "7b7a2787ad5e2bf9717ab9391198c1d005c7c9af35543d78c53566c0a818c4d8"
+  },
+  {
+    "options": {
+      "palette": 0,
+      "seed": 2147483647,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "97a693ddbf6f45d9e6f578c74a32640d074ab22f0bba59b4cb8ed705a515a9cb"
+  },
+  {
+    "options": {
+      "palette": 1,
+      "seed": 0,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "c3d7f3f93af0eea80deb85303a5f0f9a4e2c6669261b12785ed8d6dc89e8ec19"
+  },
+  {
+    "options": {
+      "palette": 1,
+      "seed": 1,
+      "flow": 100,
+      "softness": 0,
+      "grain": 100
+    },
+    "sha": "2bd55a07d3f25f8241c847cda9d839f650eb34d808d1d84d8b72f9448791e670"
+  },
+  {
+    "options": {
+      "palette": 1,
+      "seed": 2147483647,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "d475a2ba35db52316dd80d5c6580cd3e036148bac50ccb56431373733feb7546"
+  },
+  {
+    "options": {
+      "palette": 2,
+      "seed": 0,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "58ba7cc6cc67f99f8a4dd2c385783d0236d8e57c33926b299505230fefe2cbdb"
+  },
+  {
+    "options": {
+      "palette": 2,
+      "seed": 1,
+      "flow": 100,
+      "softness": 0,
+      "grain": 100
+    },
+    "sha": "f12e299ee3558d877019eeb19d9f40cc0b722c38a4c2e87e78922e680cc81204"
+  },
+  {
+    "options": {
+      "palette": 2,
+      "seed": 2147483647,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "165d4b42f29605fb255c41b8fa5efb576fe512145ba767e7e6c9c9722e586510"
+  },
+  {
+    "options": {
+      "palette": 3,
+      "seed": 0,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "1f3528623943a5592d64a659b1ef3e8ef51edf5a45cfd0609ffa62ca9e73717e"
+  },
+  {
+    "options": {
+      "palette": 3,
+      "seed": 1,
+      "flow": 100,
+      "softness": 0,
+      "grain": 100
+    },
+    "sha": "8bbb3e855b23f256c56c93d9cdf579dfcab2d04d82ba79762286e339f0e7b4b0"
+  },
+  {
+    "options": {
+      "palette": 3,
+      "seed": 2147483647,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "eed74be36f1a0d5b1218875aba7ab1502f95112f91704719cb9477c696afdca3"
+  },
+  {
+    "options": {
+      "palette": 4,
+      "seed": 0,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "8ab457c29bbf306a1c85aea806f413c60f6ecbf50165a9b8d7423335f316d75e"
+  },
+  {
+    "options": {
+      "palette": 4,
+      "seed": 1,
+      "flow": 100,
+      "softness": 0,
+      "grain": 100
+    },
+    "sha": "1df3f9b0cda4d95e6167342f5a457d06a656e2a14d57d506fc510d3b8ec5aef8"
+  },
+  {
+    "options": {
+      "palette": 4,
+      "seed": 2147483647,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "131938dfcba6c86c832695b14f6e15c19b140b1882318c02f374d23afeee7da4"
+  },
+  {
+    "options": {
+      "palette": 5,
+      "seed": 0,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "50b08ee5699875baf485ae0e02dd538973577cfd9631312e11c931a67e13acb0"
+  },
+  {
+    "options": {
+      "palette": 5,
+      "seed": 1,
+      "flow": 100,
+      "softness": 0,
+      "grain": 100
+    },
+    "sha": "de8f912a474ae212ae97b8f78c683f15fccd5a179b7c3cf02870b95aaf727b78"
+  },
+  {
+    "options": {
+      "palette": 5,
+      "seed": 2147483647,
+      "flow": 50,
+      "softness": 50,
+      "grain": 19
+    },
+    "sha": "f29900003eb1b6c0e7d52c4cdb3d16e3ec5ef94003fe15b5c0ae0c7407f48b47"
+  }
+]

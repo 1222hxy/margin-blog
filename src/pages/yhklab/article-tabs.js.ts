@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { classicScript } from "../../themes/yhklab/classicScript";
 import source from "../../themes/yhklab/components/article-tabs.mjs?raw";
 import autoplay from "../../themes/yhklab/components/tabs-autoplay.mjs?raw";
 import deepLink from "../../themes/yhklab/components/tabs-deep-link.mjs?raw";
@@ -7,12 +8,13 @@ import {
   tabsDependencies as ids,
 } from "../../themes/yhklab/components/tabs-transport";
 
+// Raw sources use CRLF in Windows checkouts; `.*\n` does not consume the CR.
 export const GET: APIRoute = () =>
-  new Response(
+  classicScript(
     `(() => {
 ${autoplay.replace(/^export /gm, "")}
 ${deepLink.replace(/^export /gm, "")}
-${source.replace(/^import .*\n|^export /gm, "")}
+${source.replace(/^import [^\r\n]*(?:\r?\n|$)|^export /gm, "")}
 (globalThis.TURBOPACK ||= []).push([document.currentScript, ${tabsChunkId}, chunk => {
   chunk.s(['default', 0, createArticleTabs(chunk.i(${ids.react.id}), {
     staging: chunk.i(${ids.staging.id}).b,
@@ -20,5 +22,4 @@ ${source.replace(/^import .*\n|^export /gm, "")}
   })]);
 }]);
 })();`,
-    { headers: { "Content-Type": "application/javascript; charset=utf-8" } },
   );

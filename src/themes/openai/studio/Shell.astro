@@ -1,0 +1,672 @@
+---
+import Seo from "../../../components/StudioSeoHead.astro";
+import { site } from "../../../config";
+import type { NavigationItem } from "../../../../shared/site-map";
+import mathStyle from "katex/dist/katex.min.css?url";
+import studioStyle from "./studio.css?url";
+import {
+  cardArtworkStyle,
+  getFooterColumns,
+  getNavMegaPanels,
+  getSiteNavigation,
+} from "./helpers";
+
+interface Props {
+  title: string;
+  description: string;
+  articleDate?: string;
+  image?: string;
+  navigation?: NavigationItem[];
+  currentPath?: string;
+}
+
+const {
+  title,
+  description,
+  articleDate,
+  image,
+  navigation,
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const navItems = navigation && navigation.length > 0 ? navigation : getSiteNavigation();
+const megaPanels = getNavMegaPanels(navItems);
+const footerColumns = getFooterColumns(navItems);
+const brandLabel = site.title.includes("·") ? "YhkLab" : site.title;
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="zh-CN" data-studio-template="openai">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/fonts/openai-sans/fonts.css" />
+    <link rel="stylesheet" href="/fonts/openai-sans/zh-hans.css" />
+    <link rel="stylesheet" href={mathStyle} />
+    <link rel="stylesheet" href={studioStyle} />
+    <Seo
+      title={title}
+      description={description}
+      articleDate={articleDate}
+      image={image}
+    />
+    <slot name="head" />
+    <script is:inline>
+      try {
+        const pref = localStorage.getItem("mode");
+        const dark = pref
+          ? pref === "dark"
+          : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.classList.toggle("light", !dark);
+      } catch {}
+    </script>
+  </head>
+  <body class="oa-body">
+    <a class="oa-skip-link" href="#main">跳至主要内容</a>
+
+    <header class="oa-header" id="oa-header">
+      <div class="oa-container oa-header-row">
+        <div class="oa-header-left">
+          <a href="/" class="oa-brand" aria-label={`${brandLabel} 首页`}>
+            <svg
+              class="oa-brand-mark"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9.25"
+                stroke="currentColor"
+                stroke-width="1.8"
+              />
+              <circle cx="12" cy="12" r="3.2" fill="currentColor" />
+            </svg>
+            <span>{brandLabel}</span>
+          </a>
+
+          <nav class="oa-nav-desktop" aria-label="主导航">
+            <ul class="oa-nav-list" id="oa-desktop-nav-list">
+              {
+                navItems.map((item) => {
+                  const active =
+                    currentPath === item.url ||
+                    (item.url !== "/" && currentPath.startsWith(item.url));
+                  return (
+                    <li class="oa-nav-item" data-mega-trigger={item.id}>
+                      <a
+                        class="oa-nav-link"
+                        href={item.url}
+                        aria-current={active ? "page" : undefined}
+                        aria-controls="oa-mega-panel"
+                        aria-expanded="false"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  );
+                })
+              }
+            </ul>
+          </nav>
+        </div>
+
+        <div class="oa-header-actions">
+          <button
+            type="button"
+            class="oa-icon-btn oa-search-pill"
+            id="oa-search-open"
+            aria-label="搜索文章"
+            aria-haspopup="dialog"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 20 20"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="9"
+                cy="9"
+                r="6.25"
+                stroke="currentColor"
+                stroke-width="1.75"
+              />
+              <path
+                d="M13.8 13.8L17.2 17.2"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>搜索</span>
+            <kbd class="oa-search-kbd">⌘K</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="oa-icon-btn"
+            id="studio-theme-mode"
+            aria-label="切换亮暗模式"
+          >
+            <svg
+              class="oa-theme-icon-moon"
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.2 14.5A8.5 8.5 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7Z"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <svg
+              class="oa-theme-icon-sun"
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="4.25"
+                stroke="currentColor"
+                stroke-width="1.75"
+              />
+              <path
+                d="M12 2.5V5M12 19v2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.5 12H5M19 12h2.5M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="oa-icon-btn oa-mobile-toggle"
+            id="oa-mobile-menu-btn"
+            aria-label="打开导航菜单"
+            aria-expanded="false"
+            aria-controls="oa-mobile-drawer"
+          >
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 7.5h16M4 16.5h16"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-Width OpenAI Hover Mega Menu Overlay & Panel -->
+    <div
+      class="oa-mega-overlay"
+      id="oa-mega-overlay"
+      data-open="false"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="oa-mega-panel"
+      id="oa-mega-panel"
+      role="region"
+      aria-label="展开的导航菜单"
+      data-open="false"
+      aria-hidden="true"
+    >
+      <div class="oa-container">
+        {
+          megaPanels.map((panel) => (
+            <div
+              class="oa-mega-pane"
+              data-mega-pane={panel.id}
+              data-active="false"
+            >
+              <div class="oa-mega-grid">
+                <div>
+                  <div class="oa-mega-col-title">{panel.label}</div>
+                  <ul class="oa-mega-primary-list">
+                    {panel.primaryLinks.map((link) => (
+                      <li>
+                        <a href={link.href}>{link.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <div class="oa-mega-col-title">专题简介</div>
+                  <p class="oa-mega-summary">{panel.summary}</p>
+                  {panel.tagLinks.length > 0 && (
+                    <div class="oa-mega-tags">
+                      {panel.tagLinks.map((tag) => (
+                        <a class="oa-pill" href={tag.href}>
+                          {tag.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <div class="oa-mega-col-title">快速进入</div>
+                  <a class="oa-mega-feature" href={panel.featured.href}>
+                    <div class="oa-mega-feature-media">
+                      <div
+                        class="oa-art-surface"
+                        style={cardArtworkStyle(panel.featured.seed)}
+                      />
+                    </div>
+                    <div>
+                      <div class="oa-mega-feature-title">
+                        {panel.featured.title}
+                      </div>
+                      <p class="oa-mega-feature-desc">
+                        {panel.featured.subtitle}
+                      </p>
+                    </div>
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div
+      class="oa-mobile-drawer"
+      id="oa-mobile-drawer"
+      data-open="false"
+      aria-hidden="true"
+    >
+      <nav aria-label="移动端导航">
+        <ul class="oa-mobile-drawer-list">
+          <li>
+            <a class="oa-mobile-drawer-link" href="/">首页</a>
+          </li>
+          {
+            navItems.map((item) => (
+              <li>
+                <a class="oa-mobile-drawer-link" href={item.url}>
+                  <span>{item.label}</span>
+                  <span aria-hidden="true">→</span>
+                </a>
+                {item.children.length > 0 && (
+                  <div class="oa-mobile-drawer-sub">
+                    {item.children.map((child) => (
+                      <a href={child.url}>{child.label}</a>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <div class="oa-mobile-drawer-footer">
+        <a class="oa-pill" href="/archive/">文章归档</a>
+        <a class="oa-pill" href="/rss.xml">RSS ↗</a>
+      </div>
+    </div>
+
+    <div
+      class="oa-search-modal"
+      id="oa-search-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="站内搜索"
+      data-open="false"
+      aria-hidden="true"
+    >
+      <div class="oa-search-dialog">
+        <div class="oa-search-input-row">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="9"
+              cy="9"
+              r="6.25"
+              stroke="currentColor"
+              stroke-width="1.75"
+            />
+            <path
+              d="M13.8 13.8L17.2 17.2"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+            />
+          </svg>
+          <input
+            id="oa-search-input"
+            class="oa-search-input"
+            type="search"
+            placeholder="搜索文章标题、摘要或标签…"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            class="oa-pill"
+            id="oa-search-close"
+            aria-label="关闭搜索"
+          >
+            Esc
+          </button>
+        </div>
+        <div class="oa-search-results" id="oa-search-results">
+          <div class="oa-search-empty">输入关键词以检索公开文章</div>
+        </div>
+      </div>
+    </div>
+
+    <main id="main" class="oa-main">
+      <slot />
+    </main>
+
+    <footer class="oa-footer">
+      <div class="oa-container">
+        <div class="oa-footer-grid">
+          {
+            footerColumns.map((col) => (
+              <div>
+                <span class="oa-footer-heading" role="heading" aria-level="2">
+                  {col.heading}
+                </span>
+                <ul class="oa-footer-links">
+                  {col.links.map((link) => (
+                    <li>
+                      <a href={link.href}>{link.label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <div class="oa-footer-bottom">
+          <span>
+            {brandLabel} © {year} · {site.title}
+          </span>
+          <div class="oa-footer-bottom-links">
+            <a href="/archive/">归档</a>
+            <a href="/rss.xml">RSS ↗</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const header = document.getElementById("oa-header");
+        const onScroll = () => {
+          header?.classList.toggle("is-scrolled", window.scrollY > 8);
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+
+        // Theme toggle
+        document
+          .getElementById("studio-theme-mode")
+          ?.addEventListener("click", () => {
+            const dark = document.documentElement.classList.toggle("dark");
+            document.documentElement.classList.toggle("light", !dark);
+            try {
+              localStorage.setItem("mode", dark ? "dark" : "light");
+            } catch {}
+          });
+
+        // Full-width OpenAI Hover Mega Menu
+        const navList = document.getElementById("oa-desktop-nav-list");
+        const megaOverlay = document.getElementById("oa-mega-overlay");
+        const megaPanel = document.getElementById("oa-mega-panel");
+        const triggers = [...document.querySelectorAll("[data-mega-trigger]")];
+        const panes = [...document.querySelectorAll("[data-mega-pane]")];
+        let activeNavId = "";
+        let closeTimer = null;
+
+        const cancelClose = () => {
+          if (closeTimer) {
+            clearTimeout(closeTimer);
+            closeTimer = null;
+          }
+        };
+
+        const closeMega = () => {
+          cancelClose();
+          if (!activeNavId) return;
+          activeNavId = "";
+          header?.classList.remove("is-mega-open");
+          navList?.removeAttribute("data-active-nav");
+          triggers.forEach((li) => {
+            li.removeAttribute("data-nav-active");
+            li.querySelector("a")?.setAttribute("aria-expanded", "false");
+          });
+          if (megaOverlay) {
+            megaOverlay.dataset.open = "false";
+            megaOverlay.setAttribute("aria-hidden", "true");
+          }
+          if (megaPanel) {
+            megaPanel.style.height = "0px";
+            megaPanel.dataset.open = "false";
+            megaPanel.setAttribute("aria-hidden", "true");
+          }
+        };
+
+        const scheduleClose = () => {
+          cancelClose();
+          closeTimer = setTimeout(closeMega, 120);
+        };
+
+        const openMega = (id) => {
+          cancelClose();
+          if (!megaPanel || !megaOverlay) return;
+          const pane = panes.find((p) => p.getAttribute("data-mega-pane") === id);
+          if (!pane) return;
+
+          activeNavId = id;
+          header?.classList.add("is-mega-open");
+          navList?.setAttribute("data-active-nav", id);
+          triggers.forEach((li) => {
+            const match = li.getAttribute("data-mega-trigger") === id;
+            li.setAttribute("data-nav-active", String(match));
+            li.querySelector("a")?.setAttribute("aria-expanded", String(match));
+          });
+
+          panes.forEach((p) => {
+            p.setAttribute("data-active", String(p === pane));
+          });
+
+          megaOverlay.dataset.open = "true";
+          megaOverlay.setAttribute("aria-hidden", "false");
+          megaPanel.dataset.open = "true";
+          megaPanel.setAttribute("aria-hidden", "false");
+
+          const targetHeight = pane.scrollHeight;
+          megaPanel.style.height = `${targetHeight}px`;
+        };
+
+        triggers.forEach((li) => {
+          const id = li.getAttribute("data-mega-trigger");
+          if (!id) return;
+          li.addEventListener("mouseenter", () => openMega(id));
+          li.addEventListener("focusin", () => openMega(id));
+        });
+
+        navList?.addEventListener("mouseleave", scheduleClose);
+        megaPanel?.addEventListener("mouseenter", cancelClose);
+        megaPanel?.addEventListener("mouseleave", scheduleClose);
+        megaOverlay?.addEventListener("click", closeMega);
+
+        // Mobile drawer
+        const menuBtn = document.getElementById("oa-mobile-menu-btn");
+        const drawer = document.getElementById("oa-mobile-drawer");
+        const setDrawer = (open) => {
+          if (!drawer || !menuBtn) return;
+          drawer.dataset.open = String(open);
+          drawer.setAttribute("aria-hidden", String(!open));
+          menuBtn.setAttribute("aria-expanded", String(open));
+          document.body.style.overflow = open ? "hidden" : "";
+        };
+        menuBtn?.addEventListener("click", () => {
+          setDrawer(drawer?.dataset.open !== "true");
+        });
+
+        // Search modal
+        const modal = document.getElementById("oa-search-modal");
+        const input = document.getElementById("oa-search-input");
+        const resultsEl = document.getElementById("oa-search-results");
+        let indexPromise = null;
+        let activeIdx = -1;
+        let currentHits = [];
+
+        const esc = (s) =>
+          String(s ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+
+        const loadIndex = () => {
+          if (!indexPromise) {
+            indexPromise = fetch("/search.json")
+              .then((r) => (r.ok ? r.json() : []))
+              .catch(() => []);
+          }
+          return indexPromise;
+        };
+
+        const renderHits = (items, query) => {
+          if (!resultsEl) return;
+          currentHits = items;
+          activeIdx = items.length ? 0 : -1;
+          if (!items.length) {
+            resultsEl.innerHTML = `<div class="oa-search-empty">${
+              query ? `没有找到与“${esc(query)}”相关的文章` : "暂无公开文章"
+            }</div>`;
+            return;
+          }
+          resultsEl.innerHTML = items
+            .map(
+              (item, i) => `
+              <a class="oa-search-item" href="${esc(item.url)}" data-idx="${i}" data-active="${i === 0}">
+                <div class="oa-search-item-title">${esc(item.title)}</div>
+                <div class="oa-search-item-desc">${esc(item.description || "")}</div>
+              </a>`,
+            )
+            .join("");
+        };
+
+        const updateActive = () => {
+          if (!resultsEl) return;
+          resultsEl.querySelectorAll(".oa-search-item").forEach((el, i) => {
+            el.setAttribute("data-active", String(i === activeIdx));
+          });
+        };
+
+        const runSearch = async () => {
+          const data = await loadIndex();
+          const q = (input?.value || "").trim().toLowerCase();
+          if (!q) {
+            renderHits(data.slice(0, 8), "");
+            return;
+          }
+          const terms = q.split(/\s+/);
+          const hits = data
+            .filter((item) => {
+              const hay = [
+                item.title,
+                item.description,
+                (item.tags || []).join(" "),
+                item.body || item.text || "",
+              ]
+                .join(" ")
+                .toLowerCase();
+              return terms.every((t) => hay.includes(t));
+            })
+            .slice(0, 12);
+          renderHits(hits, q);
+        };
+
+        const setSearch = (open) => {
+          if (!modal) return;
+          if (open) {
+            setDrawer(false);
+            closeMega();
+          }
+          modal.dataset.open = String(open);
+          modal.setAttribute("aria-hidden", String(!open));
+          document.body.style.overflow = open ? "hidden" : "";
+          if (open) {
+            runSearch();
+            setTimeout(() => input?.focus(), 20);
+          }
+        };
+
+        document
+          .getElementById("oa-search-open")
+          ?.addEventListener("click", () => setSearch(true));
+        document
+          .getElementById("oa-search-close")
+          ?.addEventListener("click", () => setSearch(false));
+        modal?.addEventListener("click", (e) => {
+          if (e.target === modal) setSearch(false);
+        });
+        input?.addEventListener("input", runSearch);
+        input?.addEventListener("keydown", (e) => {
+          if (!currentHits.length) return;
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            activeIdx = (activeIdx + 1) % currentHits.length;
+            updateActive();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            activeIdx = (activeIdx - 1 + currentHits.length) % currentHits.length;
+            updateActive();
+          } else if (e.key === "Enter" && activeIdx >= 0) {
+            e.preventDefault();
+            window.location.href = currentHits[activeIdx].url;
+          }
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            setSearch(modal?.dataset.open !== "true");
+          } else if (e.key === "Escape") {
+            if (modal?.dataset.open === "true") setSearch(false);
+            if (drawer?.dataset.open === "true") setDrawer(false);
+            closeMega();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

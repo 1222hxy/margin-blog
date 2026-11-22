@@ -1,0 +1,457 @@
+---
+import Shell from "./Shell.astro";
+import type { StudioListProps } from "../../../lib/studio-template-contract";
+import type { NavigationItem } from "../../../../shared/site-map";
+import { site } from "../../../config";
+import {
+  cardArtworkStyle,
+  formatOpenAIDate,
+  getSiteNavigation,
+} from "./helpers";
+
+interface Props extends StudioListProps {
+  title?: string;
+  description?: string;
+  isHome?: boolean;
+  navigation?: NavigationItem[];
+  currentPath?: string;
+}
+
+const {
+  posts,
+  tags,
+  title,
+  description,
+  isHome = false,
+  navigation,
+  currentPath = Astro.url.pathname,
+} = Astro.props;
+
+const navItems =
+  navigation && navigation.length > 0 ? navigation : getSiteNavigation();
+const pageTitle = isHome ? site.title : title || "全部文章";
+const pageDesc = description || site.description;
+
+const leadPost = isHome && posts.length > 0 ? posts[0] : undefined;
+const sidePosts = isHome && posts.length > 1 ? posts.slice(1, 4) : [];
+const categoryOf = (p: (typeof posts)[number]) =>
+  p.section || p.tags[0] || "文章";
+---
+
+<Shell
+  title={pageTitle}
+  description={pageDesc}
+  navigation={navItems}
+  currentPath={currentPath}
+>
+  {
+    isHome ? (
+      <section class="oa-container oa-home-hero">
+        {leadPost ? (
+          <div
+            class:list={[
+              "oa-featured-grid",
+              { "oa-featured-grid--split": sidePosts.length > 0 },
+            ]}
+          >
+            <article class="oa-card oa-featured-primary">
+              <div class="oa-card-media oa-card-media--wide">
+                <div class="oa-card-media-inner">
+                  {leadPost.cover ? (
+                    <img
+                      src={leadPost.cover}
+                      alt={leadPost.title}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div
+                      class="oa-art-surface"
+                      style={cardArtworkStyle(leadPost.slug)}
+                    >
+                      <span class="oa-art-label">{categoryOf(leadPost)}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <a class="oa-card-link" href={leadPost.url}>
+                <h1 class="oa-card-title">{leadPost.title}</h1>
+                {leadPost.description && (
+                  <p class="oa-featured-desc">{leadPost.description}</p>
+                )}
+                <div class="oa-card-meta">
+                  <span class="oa-card-meta-cat">{categoryOf(leadPost)}</span>
+                  <time
+                    class="oa-card-meta-date"
+                    datetime={leadPost.date}
+                  >
+                    {formatOpenAIDate(leadPost.date)}
+                  </time>
+                </div>
+              </a>
+            </article>
+
+            {sidePosts.length > 0 && (
+              <div class="oa-featured-side" aria-label="近期精选">
+                {sidePosts.map((post) => (
+                  <article class="oa-card oa-featured-side-card">
+                    <div class="oa-card-media">
+                      <div class="oa-card-media-inner">
+                        {post.cover ? (
+                          <img
+                            src={post.cover}
+                            alt={post.title}
+                            loading="eager"
+                            decoding="async"
+                          />
+                        ) : (
+                          <div
+                            class="oa-art-surface"
+                            style={cardArtworkStyle(post.slug)}
+                          />
+                        )}
+                      </div>
+                    </div>
+                    <a class="oa-card-link" href={post.url}>
+                      <h2 class="oa-card-title">{post.title}</h2>
+                      <div class="oa-card-meta">
+                        <span class="oa-card-meta-cat">
+                          {categoryOf(post)}
+                        </span>
+                        <time
+                          class="oa-card-meta-date"
+                          datetime={post.date}
+                        >
+                          {formatOpenAIDate(post.date)}
+                        </time>
+                      </div>
+                    </a>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <header class="oa-home-banner">
+            <h1 class="oa-h1">{site.title}</h1>
+            <p>{pageDesc}</p>
+          </header>
+        )}
+      </section>
+    ) : (
+      <header class="oa-container oa-list-header">
+        <h1 class="oa-h1">{pageTitle}</h1>
+        {pageDesc && <p class="oa-list-header-desc">{pageDesc}</p>}
+      </header>
+    )
+  }
+
+  {
+    isHome && navItems.length > 0 && (
+      <div class="oa-container">
+        <nav class="oa-topic-strip" aria-label="栏目直达">
+          {navItems.map((item) => (
+            <a class="oa-pill" href={item.url}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    )
+  }
+
+  <section class="oa-container" aria-label={isHome ? "最新文章" : `${pageTitle}文章列表`}>
+    {
+      isHome && (
+        <div class="oa-section-head">
+          <h2 class="oa-h3">最新文章</h2>
+          <a class="oa-related-all" href="/archive/">
+            查看全部归档 →
+          </a>
+        </div>
+      )
+    }
+
+    {
+      posts.length > 0 ? (
+        <>
+          <div class="oa-toolbar" data-oa-toolbar>
+            <div class="oa-toolbar-tags" role="group" aria-label="按标签筛选">
+              <button
+                type="button"
+                class="oa-pill"
+                data-oa-tag=""
+                aria-pressed="true"
+              >
+                全部 ({posts.length})
+              </button>
+              {tags.map((tag) => (
+                <button
+                  type="button"
+                  class="oa-pill"
+                  data-oa-tag={tag}
+                  aria-pressed="false"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+
+            <div class="oa-toolbar-controls">
+              <button
+                type="button"
+                class="oa-pill"
+                id="oa-sort-btn"
+                data-order="newest"
+                aria-label="切换排序方式"
+              >
+                最新优先 ↓
+              </button>
+
+              <div class="oa-view-toggle" role="group" aria-label="切换视图">
+                <button
+                  type="button"
+                  class="oa-view-btn"
+                  data-oa-view="grid"
+                  aria-pressed="true"
+                  aria-label="网格视图"
+                  title="网格视图"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="1.5"
+                      y="1.5"
+                      width="5"
+                      height="5"
+                      rx="1"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                    />
+                    <rect
+                      x="9.5"
+                      y="1.5"
+                      width="5"
+                      height="5"
+                      rx="1"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                    />
+                    <rect
+                      x="1.5"
+                      y="9.5"
+                      width="5"
+                      height="5"
+                      rx="1"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                    />
+                    <rect
+                      x="9.5"
+                      y="9.5"
+                      width="5"
+                      height="5"
+                      rx="1"
+                      stroke="currentColor"
+                      stroke-width="1.4"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="oa-view-btn"
+                  data-oa-view="list"
+                  aria-pressed="false"
+                  aria-label="列表视图"
+                  title="列表视图"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2 4h12M2 8h12M2 12h12"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="oa-cards-grid"
+            id="oa-post-grid"
+            data-view="grid"
+          >
+            {posts.map((post) => (
+              <article
+                class="oa-card"
+                data-oa-card
+                data-tags={post.tags.join("|")}
+                data-date={post.date}
+              >
+                <div class="oa-card-media">
+                  <div class="oa-card-media-inner">
+                    {post.cover ? (
+                      <img
+                        src={post.cover}
+                        alt={post.title}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div
+                        class="oa-art-surface"
+                        style={cardArtworkStyle(post.slug)}
+                      >
+                        <span class="oa-art-label">{categoryOf(post)}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <a class="oa-card-link" href={post.url}>
+                  <div>
+                    <h3 class="oa-h5 oa-card-title">{post.title}</h3>
+                    {post.description && (
+                      <p class="oa-card-list-desc">{post.description}</p>
+                    )}
+                  </div>
+                  <div class="oa-card-meta">
+                    <span class="oa-card-meta-cat">{categoryOf(post)}</span>
+                    <time
+                      class="oa-card-meta-date"
+                      datetime={post.date}
+                    >
+                      {formatOpenAIDate(post.date)}
+                    </time>
+                  </div>
+                  <span class="oa-card-list-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+              </article>
+            ))}
+          </div>
+
+          <div class="oa-empty-state" id="oa-filter-empty" hidden>
+            <p>该筛选条件下暂无文章。</p>
+            <button type="button" class="oa-pill" id="oa-filter-reset">
+              查看全部
+            </button>
+          </div>
+        </>
+      ) : (
+        <div class="oa-empty-state">
+          <p>当前栏目还没有公开文章。</p>
+          {!isHome && (
+            <a class="oa-pill" href="/">
+              返回首页
+            </a>
+          )}
+        </div>
+      )
+    }
+  </section>
+
+  <script is:inline>
+    (() => {
+      const grid = document.getElementById("oa-post-grid");
+      if (!grid) return;
+
+      const cards = [...grid.querySelectorAll("[data-oa-card]")];
+      const tagBtns = [...document.querySelectorAll("[data-oa-tag]")];
+      const viewBtns = [...document.querySelectorAll("[data-oa-view]")];
+      const sortBtn = document.getElementById("oa-sort-btn");
+      const emptyEl = document.getElementById("oa-filter-empty");
+      const resetBtn = document.getElementById("oa-filter-reset");
+
+      let activeTag = "";
+      let order = "newest";
+
+      const applyFilter = () => {
+        let visible = 0;
+        for (const card of cards) {
+          const tags = (card.getAttribute("data-tags") || "")
+            .split("|")
+            .filter(Boolean);
+          const match = !activeTag || tags.includes(activeTag);
+          card.hidden = !match;
+          if (match) visible++;
+        }
+        if (emptyEl) emptyEl.hidden = visible > 0;
+        tagBtns.forEach((btn) => {
+          btn.setAttribute(
+            "aria-pressed",
+            String((btn.getAttribute("data-oa-tag") || "") === activeTag),
+          );
+        });
+      };
+
+      const applySort = () => {
+        const sorted = [...cards].sort((a, b) => {
+          const da = a.getAttribute("data-date") || "";
+          const db = b.getAttribute("data-date") || "";
+          return order === "newest" ? db.localeCompare(da) : da.localeCompare(db);
+        });
+        sorted.forEach((el) => grid.appendChild(el));
+        if (sortBtn) {
+          sortBtn.dataset.order = order;
+          sortBtn.textContent = order === "newest" ? "最新优先 ↓" : "最早优先 ↑";
+        }
+      };
+
+      const setView = (view) => {
+        grid.dataset.view = view;
+        viewBtns.forEach((btn) => {
+          btn.setAttribute(
+            "aria-pressed",
+            String(btn.getAttribute("data-oa-view") === view),
+          );
+        });
+        try {
+          sessionStorage.setItem("oa-list-view", view);
+        } catch {}
+      };
+
+      tagBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTag = btn.getAttribute("data-oa-tag") || "";
+          applyFilter();
+        });
+      });
+
+      resetBtn?.addEventListener("click", () => {
+        activeTag = "";
+        applyFilter();
+      });
+
+      sortBtn?.addEventListener("click", () => {
+        order = order === "newest" ? "oldest" : "newest";
+        applySort();
+      });
+
+      viewBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = btn.getAttribute("data-oa-view");
+          if (v === "grid" || v === "list") setView(v);
+        });
+      });
+
+      try {
+        const saved = sessionStorage.getItem("oa-list-view");
+        if (saved === "list" || saved === "grid") setView(saved);
+      } catch {}
+    })();
+  </script>
+</Shell>

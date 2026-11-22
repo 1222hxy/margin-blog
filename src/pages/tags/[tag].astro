@@ -1,25 +1,19 @@
 ---
-import Base from "../../layouts/Base.astro";
-import PostCard from "../../components/PostCard.astro";
-import { published } from "../../lib/content";
+import Directory from "../../themes/yhklab/Directory.astro";
+import { studioSite } from "../../lib/studio-site";
 export async function getStaticPaths() {
-  const posts = await published();
-  return [...new Set(posts.flatMap((p) => p.data.tags))].map((tag) => ({
+  const site = await studioSite();
+  return [...new Set(site.posts.flatMap((p) => p.data.tags))].map((tag) => ({
     params: { tag },
-    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+    props: {
+      tag,
+      entries: site.posts
+        .filter((p) => p.data.tags.includes(tag))
+        .map(site.present),
+    },
   }));
 }
-const { tag, posts } = Astro.props;
+const { tag, entries } = Astro.props;
 ---
 
-<Base title={tag}>
-  <section class="page-heading">
-    <h1>{tag}</h1>
-    <a href="/posts/">← 全部文章</a>
-  </section>
-  <div class="post-grid section">
-    {posts.map((post, index) => (
-      <PostCard post={post} index={index} />
-    ))}
-  </div>
-</Base>
+<Directory title={tag} description="按文章标签查看" entries={entries} />

@@ -1,0 +1,105 @@
+---
+import { render } from "astro:content";
+import Directory from "../Directory.astro";
+import Article from "./Article.astro";
+import OpenAIArticle from "../../openai/studio/Article.astro";
+import OpenAIList from "../../openai/studio/List.astro";
+import TsxContent from "../../../components/TsxContent";
+import { site as settings } from "../../../config";
+import { templateModule } from "../../../lib/studio-templates";
+import type { studioSite } from "../../../lib/studio-site";
+import type { ResolvedPage } from "../../../../shared/site-map";
+type Props = {
+  site: Awaited<ReturnType<typeof studioSite>>;
+  page: ResolvedPage;
+};
+const { site, page } = Astro.props;
+const node = site.map.nodes.find((n) => n.id === page.nodeId)!;
+const post = site.posts.find((p) => p.id === page.article);
+const rendered = post?.kind === "markdown" ? await render(post) : undefined;
+const Content = rendered?.Content;
+const headings =
+  post?.kind === "tsx" ? post.data.headings : (rendered?.headings ?? []);
+const article = post
+  ? {
+      ...site.present(post),
+      url: page.path,
+      title: page.kind === "page" ? page.title : post.data.title,
+      author: settings.author,
+    }
+  : undefined;
+const related = post
+  ? site.posts
+      .filter(
+        (p) =>
+          p.id !== post.id &&
+          p.data.tags.some((t) => post.data.tags.includes(t)),
+      )
+      .slice(0, 3)
+      .map(site.present)
+  : [];
+const posts = page.articles
+  .map((id) => site.posts.find((p) => p.id === id)!)
+  .map(site.present);
+const Custom = templateModule(post ? "article" : "list", page.template);
+const ArticleTemplate =
+  Custom ?? (page.template === "openai" ? OpenAIArticle : Article);
+const ListTemplate = Custom ?? OpenAIList;
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": page.kind === "page" ? "WebPage" : "BlogPosting",
+  headline: article?.title,
+  description: article?.description,
+  datePublished: article?.date,
+  mainEntityOfPage: new URL(page.path, Astro.site).href,
+}).replace(/</g, "\\u003c");
+---
+
+{post && article ? (
+  !Custom && page.template === "openai" ? (
+    <OpenAIArticle
+      {article}
+      {headings}
+      {related}
+      {structuredData}
+      navigation={site.navigation}
+      currentPath={page.path}
+    >
+      {post.kind === "tsx" ? (
+        <TsxContent id={post.id} client:visible />
+      ) : (
+        Content && <Content />
+      )}
+    </OpenAIArticle>
+  ) : (
+    <ArticleTemplate {article} {headings} {related} {structuredData}>
+      {post.kind === "tsx" ? (
+        <TsxContent id={post.id} client:visible />
+      ) : (
+        Content && <Content />
+      )}
+    </ArticleTemplate>
+  )
+) : page.template === "yhklab" || page.template === "list" ? (
+  <Directory
+    title={page.title}
+    description={node.description ?? ""}
+    entries={posts.map((p) => ({
+      title: p.title,
+      description: p.description,
+      url: p.url,
+    }))}
+  />
+) : !Custom && page.template === "openai" ? (
+  <OpenAIList
+    {posts}
+    tags={[...new Set(posts.flatMap((p) => p.tags))]}
+    title={page.title}
+    description={node.description}
+    isHome={page.kind === "home"}
+    navigation={site.navigation}
+    currentPath={page.path}
+  />
+) : (
+  <ListTemplate {posts} tags={[...new Set(posts.flatMap((p) => p.tags))]} />
+)}

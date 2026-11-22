@@ -1,0 +1,74 @@
+[
+  {
+    "options": {
+      "seed": 0
+    },
+    "sha": "9cb319c38fbac64b13757fa2a99c8e49735050db8c88b2a366ed4ce7fb1d931e"
+  },
+  {
+    "options": {
+      "seed": 1
+    },
+    "sha": "d5c91afb68a71e46343504042ab9f72e11fda11a53e098ea062f4003c405aab1"
+  },
+  {
+    "options": {
+      "seed": 2
+    },
+    "sha": "0a527f36a24196a0d131736d47c8366292cca79ff4e417d81e4a09f87df32c6f"
+  },
+  {
+    "options": {
+      "seed": 3
+    },
+    "sha": "e77de21b422feb0d8e6bb0274b4c8f1e5e4766666378208f0ace6ea4d0aae626"
+  },
+  {
+    "options": {
+      "seed": 4
+    },
+    "sha": "271a94a664ae8c18dcb4e8ceb54a5a674c26ac8f2de886631f9d8d942ebd8438"
+  },
+  {
+    "options": {
+      "seed": 5
+    },
+    "sha": "00dce60dea978f4a7252c56d8ab1be484c932af6b24127d902ec25142dcba334"
+  },
+  {
+    "options": {
+      "seed": 6
+    },
+    "sha": "6f09f2a01ed7242cf286d3c0708464ccc386ab831822ce81df5cc14b8d48c5da"
+  },
+  {
+    "options": {
+      "seed": 7
+    },
+    "sha": "0322d00857d511d6dee7db378ba186b1f0c73dc8bd60eb8cd8d0872fd9d4d2f5"
+  },
+  {
+    "options": {
+      "seed": 8
+    },
+    "sha": "3ff92e7e70eea1e6796173639bd7497efba48d01c217fcb45dcb8e1264080fe1"
+  },
+  {
+    "options": {
+      "seed": 9
+    },
+    "sha": "7e242a77c0df98f2a367ac0e6faf293a7d3e6c6c337bab318fc81c0f6b6c8926"
+  },
+  {
+    "options": {
+      "seed": 314159
+    },
+    "sha": "6abcd97f63916e4e16449f78fb8247e44ca97ae0ee2fd759f1be7b27423aa42c"
+  },
+  {
+    "options": {
+      "seed": 2147483647
+    },
+    "sha": "821bc2eac4db5a4d5678ae775fb2862a26966b18d618c5d4cf2861e0e7ab127a"
+  }
+]
