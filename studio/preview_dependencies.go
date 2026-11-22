@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -14,7 +13,14 @@ import (
 	"runtime"
 	"sort"
 	"strings"
+	"sync"
 	"time"
+)
+
+var (
+	toolVerOnce sync.Once
+	cachedNode  string
+	cachedNpm   string
 )
 
 const previewDependencySlots = 2
@@ -67,21 +73,24 @@ func previewDependencyKey(root, repo, nodeVersion, npmVersion, userNpmrc string)
 }
 
 func dependencyKeyForPreview(ctx context.Context, root, repo string) string {
-	node := command(ctx, root, "node", "-p", `JSON.stringify([process.version,process.arch,process.execPath])`)
-	node.Env = previewEnv("")
-	nodeVersion, err := node.Output()
-	if err != nil || len(bytes.TrimSpace(nodeVersion)) == 0 {
-		return ""
-	}
-	npmVersion, err := npmCommand(ctx, root, "", "--version").Output()
-	if err != nil || len(bytes.TrimSpace(npmVersion)) == 0 {
+	toolVerOnce.Do(func() {
+		node := command(ctx, root, "node", "-p", `JSON.stringify([process.version,process.arch,process.execPath])`)
+		node.Env = previewEnv("")
+		if out, err := node.Output(); err == nil {
+			cachedNode = strings.TrimSpace(string(out))
+		}
+		if out, err := npmCommand(ctx, root, "", "--version").Output(); err == nil {
+			cachedNpm = strings.TrimSpace(string(out))
+		}
+	})
+	if cachedNode == "" || cachedNpm == "" {
 		return ""
 	}
 	npmrc := ""
 	if home, err := os.UserHomeDir(); err == nil {
 		npmrc = filepath.Join(home, ".npmrc")
 	}
-	return previewDependencyKey(root, repo, strings.TrimSpace(string(nodeVersion)), strings.TrimSpace(string(npmVersion)), npmrc)
+	return previewDependencyKey(root, repo, cachedNode, cachedNpm, npmrc)
 }
 
 func readyDependencies(path string) bool {
@@ -143,8 +152,9 @@ func clearBuildToolCaches(deps string) bool {
 	}
 	defer root.Close()
 	// Astro's data store may contain draft text; never put it in the reusable
-	// dependency cache. Remove Vite's snapshot-specific output as well.
-	for _, child := range []string{".astro", ".vite", ".vite-temp", ".cache"} {
+	// dependency cache. Preserve node_modules/.vite prebundled third-party deps
+	// so subsequent previews skip Vite dependency re-optimization.
+	for _, child := range []string{".astro", ".vite-temp"} {
 		if err := root.RemoveAll(child); err != nil {
 			return false
 		}

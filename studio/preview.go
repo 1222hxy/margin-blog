@@ -247,8 +247,22 @@ func pathInside(root, name string) (string, error) {
 }
 func gitArchive(ctx context.Context, repo, base, root string) error {
 	archive := filepath.Join(root, ".studio-snapshot.zip")
-	if _, e := gitOutput(ctx, repo, "archive", "--format=zip", "-o", archive, base); e != nil {
-		return e
+	args := []string{
+		"archive", "--format=zip", "-o", archive, base, "--",
+		".",
+		":(exclude)studio",
+		":(exclude)next-site",
+		":(exclude)docs",
+		":(exclude)tests",
+		":(exclude)assets/font-sources",
+		":(exclude)reference-input",
+		":(exclude)rebuilds",
+	}
+	if _, e := gitOutput(ctx, repo, args...); e != nil {
+		// Fallback for older/minimal fixture repos where pathspec excludes may fail.
+		if _, e2 := gitOutput(ctx, repo, "archive", "--format=zip", "-o", archive, base); e2 != nil {
+			return e2
+		}
 	}
 	zr, e := zip.OpenReader(archive)
 	if e != nil {
@@ -424,7 +438,7 @@ func previewEnv(production string) []string {
 			env = append(env, key+"="+v)
 		}
 	}
-	return append(env, "CI=1", "NO_COLOR=1", "GIT_TERMINAL_PROMPT=0", "NODE_OPTIONS=--max-old-space-size=4096", "PYTHONUTF8=1", "SITE_URL="+production)
+	return append(env, "CI=1", "NO_COLOR=1", "GIT_TERMINAL_PROMPT=0", "NODE_OPTIONS=--max-old-space-size=4096", "PYTHONUTF8=1", "SKIP_FONT_SUBSET=1", "STUDIO_FAST_PREVIEW=1", "SITE_URL="+production)
 }
 
 func npmCommand(ctx context.Context, root, production string, args ...string) *exec.Cmd {
@@ -440,6 +454,24 @@ func npmCommand(ctx context.Context, root, production string, args ...string) *e
 
 func npm(ctx context.Context, root, production string, log io.Writer, args ...string) error {
 	cmd := npmCommand(ctx, root, production, args...)
+	cmd.Stdout = log
+	cmd.Stderr = log
+	return cmd.Run()
+}
+
+func hasPrebuiltFonts(root string) bool {
+	matches, err := filepath.Glob(filepath.Join(root, "public", "fonts", "*.woff2"))
+	return err == nil && len(matches) > 0
+}
+
+func hasAstroBin(root string) bool {
+	st, err := os.Stat(filepath.Join(root, "node_modules", "astro", "bin", "astro.mjs"))
+	return err == nil && st.Mode().IsRegular()
+}
+
+func runAstroBuild(ctx context.Context, root, production string, log io.Writer) error {
+	cmd := command(ctx, root, "node", filepath.Join("node_modules", "astro", "bin", "astro.mjs"), "build")
+	cmd.Env = previewEnv(production)
 	cmd.Stdout = log
 	cmd.Stderr = log
 	return cmd.Run()
@@ -470,7 +502,15 @@ func (s *Studio) buildPreview(ctx context.Context, req BuildRequest, id string, 
 	if e = os.MkdirAll(root, 0700); e != nil {
 		return PreviewInfo{}, e
 	}
-	defer removeChild(builds, id)
+	returnedDeps := false
+	returnDepsFn := func() {}
+	defer func() {
+		if !returnedDeps {
+			returnDepsFn()
+			returnedDeps = true
+		}
+		go removeChild(builds, id)
+	}()
 	stage(log, "复制 %s 并准备 %s", base[:12], req.Target)
 	if e = gitArchive(ctx, cfg.Repo, base, root); e != nil {
 		return PreviewInfo{}, e
@@ -485,10 +525,20 @@ func (s *Studio) buildPreview(ctx context.Context, req BuildRequest, id string, 
 	if e != nil {
 		return PreviewInfo{}, fmt.Errorf("npm ci 失败：%w", e)
 	}
-	defer returnDependencies()
+	returnDepsFn = returnDependencies
 	stage(log, "npm run build")
-	if e := npm(ctx, root, cfg.ProductionURL, log, "run", "build"); e != nil {
-		return PreviewInfo{}, fmt.Errorf("npm run build 失败：%w", e)
+	if hasPrebuiltFonts(root) && hasAstroBin(root) {
+		stage(log, "检测到已有预生成字体，跳过 Python 字体子集化，直接执行快速构建")
+		if e := npm(ctx, root, cfg.ProductionURL, log, "run", "content:generate"); e != nil {
+			return PreviewInfo{}, fmt.Errorf("content:generate 失败：%w", e)
+		}
+		if e := runAstroBuild(ctx, root, cfg.ProductionURL, log); e != nil {
+			return PreviewInfo{}, fmt.Errorf("astro build 失败：%w", e)
+		}
+	} else {
+		if e := npm(ctx, root, cfg.ProductionURL, log, "run", "build"); e != nil {
+			return PreviewInfo{}, fmt.Errorf("npm run build 失败：%w", e)
+		}
 	}
 	stage(log, "检查构建产物与发布快照")
 	target := filepath.Join(root, "dist", filepath.FromSlash(strings.Trim(req.Target, "/")), "index.html")

@@ -35,6 +35,20 @@ func TestPrivateDraftRevisions(t *testing.T) {
 	if _, e = s.release("draft-a"); e != sql.ErrNoRows {
 		t.Fatalf("unexpected release: %s", e)
 	}
+	if e = s.DeleteDraft("draft-a"); e != nil {
+		t.Fatalf("delete draft failed: %v", e)
+	}
+	drafts, e = s.ListDrafts()
+	if e != nil || len(drafts) != 0 {
+		t.Fatalf("drafts after delete: %s, %v", drafts, e)
+	}
+	revisions, e = s.DraftHistory("draft-a")
+	if e != nil || len(revisions) != 0 {
+		t.Fatalf("revisions after delete: %s, %v", revisions, e)
+	}
+	if e = s.DeleteDraft("../bad"); e == nil {
+		t.Fatal("expected invalid draft id error")
+	}
 }
 func TestPublicationAllowlistAndOwnership(t *testing.T) {
 	s, e := newStudio(t.TempDir())

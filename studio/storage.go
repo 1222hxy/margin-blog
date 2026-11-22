@@ -144,6 +144,25 @@ func (s *Studio) ListDrafts() ([]json.RawMessage, error) {
 func (s *Studio) DraftHistory(id string) ([]json.RawMessage, error) {
 	return s.collect("SELECT value FROM revisions WHERE id=? ORDER BY seq DESC", id)
 }
+func (s *Studio) DeleteDraft(id string) error {
+	s.dataMu.Lock()
+	defer s.dataMu.Unlock()
+	if !ident.MatchString(id) {
+		return errors.New("无效的草稿标识")
+	}
+	tx, e := s.db.Begin()
+	if e != nil {
+		return e
+	}
+	defer tx.Rollback()
+	if _, e = tx.Exec("DELETE FROM drafts WHERE id=?", id); e != nil {
+		return e
+	}
+	if _, e = tx.Exec("DELETE FROM revisions WHERE id=?", id); e != nil {
+		return e
+	}
+	return tx.Commit()
+}
 func (s *Studio) ReadWorkspace() (json.RawMessage, error) { return s.readKV("workspace") }
 func (s *Studio) SaveWorkspace(data string) error {
 	s.dataMu.Lock()

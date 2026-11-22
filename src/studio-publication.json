@@ -1,8 +1,8 @@
 {
   "version": 2,
   "defaults": {
-    "article": "yhklab",
-    "list": "yhklab"
+    "article": "openai",
+    "list": "openai"
   },
   "sections": {},
   "assignments": {},
@@ -17,14 +17,14 @@
         "kind": "home",
         "title": "首页",
         "path": "/",
-        "template": "yhklab"
+        "template": "openai"
       },
       {
         "id": "research",
         "kind": "list",
         "title": "研究",
         "path": "/topics/research/",
-        "template": "yhklab",
+        "template": "openai",
         "tags": [
           "研究",
           "research"
@@ -36,7 +36,7 @@
         "kind": "detail",
         "title": "研究文章详情",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       },
       {
@@ -44,7 +44,7 @@
         "kind": "list",
         "title": "产品",
         "path": "/topics/products/",
-        "template": "yhklab",
+        "template": "openai",
         "tags": [
           "产品",
           "product",
@@ -57,7 +57,7 @@
         "kind": "detail",
         "title": "产品文章详情",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       },
       {
@@ -65,7 +65,7 @@
         "kind": "list",
         "title": "数学",
         "path": "/topics/math/",
-        "template": "yhklab",
+        "template": "openai",
         "tags": [
           "数学",
           "math"
@@ -77,7 +77,7 @@
         "kind": "detail",
         "title": "数学文章详情",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       },
       {
@@ -85,7 +85,7 @@
         "kind": "list",
         "title": "计算机科学",
         "path": "/topics/computing/",
-        "template": "yhklab",
+        "template": "openai",
         "tags": [
           "计算机科学",
           "计算机",
@@ -98,7 +98,7 @@
         "kind": "detail",
         "title": "计算机科学文章详情",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       },
       {
@@ -106,7 +106,7 @@
         "kind": "list",
         "title": "网络",
         "path": "/topics/network/",
-        "template": "yhklab",
+        "template": "openai",
         "tags": [
           "网络",
           "network"
@@ -118,7 +118,7 @@
         "kind": "detail",
         "title": "网络文章详情",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       },
       {
@@ -126,7 +126,7 @@
         "kind": "list",
         "title": "人工智能",
         "path": "/topics/ai/",
-        "template": "yhklab",
+        "template": "openai",
         "tags": [
           "人工智能",
           "AI",
@@ -139,7 +139,7 @@
         "kind": "detail",
         "title": "人工智能文章详情",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       },
       {
@@ -147,7 +147,7 @@
         "kind": "list",
         "title": "生活",
         "path": "/topics/life/",
-        "template": "yhklab",
+        "template": "openai",
         "tags": [
           "生活",
           "life"
@@ -159,7 +159,7 @@
         "kind": "detail",
         "title": "生活文章详情",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       },
       {
@@ -167,7 +167,7 @@
         "kind": "detail",
         "title": "默认文章地址",
         "path": "/posts/{slug}/",
-        "template": "yhklab",
+        "template": "openai",
         "navigation": false
       }
     ],
