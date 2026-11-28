@@ -1,3 +1,4 @@
+import { renderCoverV3 } from "./cover-v3.ts";
 import templates from "./cover-templates.json" with { type: "json" };
 
 export type LegacyCoverOptions = {
@@ -77,9 +78,11 @@ export const coverDataUrl = (svg: string) =>
   `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
 // Version 2: every visual decision is derived from this seed alone.
-export type CoverOptions = { seed: number };
+export type CoverOptions = { seed: number; version?: 2 | 3 };
 export const defaultCoverOptions: CoverOptions = { seed: 0 };
-export function generateCover({ seed }: CoverOptions): string {
+export function generateCover({ seed, version = 3 }: CoverOptions): string {
+  if (version === 3) return renderCoverV3(seed);
+  if (version !== 2) throw Error("不支持的封面版本");
   if (!Number.isInteger(seed) || seed < 0 || seed > 2147483647)
     throw Error("种子必须是 0 到 2147483647 的整数");
   let state = seed >>> 0;

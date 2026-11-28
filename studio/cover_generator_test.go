@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -58,7 +59,12 @@ func TestCoverGeneratorBrowserParityAndStorage(t *testing.T) {
 }
 
 func TestSeedOnlyCoverGeneratorBrowserParityAndStorage(t *testing.T) {
-	data, err := os.ReadFile("testdata/cover-generator-v2.json")
+	for _, version := range []int{2, 3} {
+		t.Run(strconv.Itoa(version), func(t *testing.T) { testSeededCoverVersion(t, version) })
+	}
+}
+func testSeededCoverVersion(t *testing.T, version int) {
+	data, err := os.ReadFile("testdata/cover-generator-v" + strconv.Itoa(version) + ".json")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,6 +81,9 @@ func TestSeedOnlyCoverGeneratorBrowserParityAndStorage(t *testing.T) {
 	}
 	defer s.db.Close()
 	for _, c := range cases {
+		if version == 2 {
+			c.Options.Version = 2
+		}
 		svg, err := generateCover(c.Options)
 		if err != nil {
 			t.Fatal(err)

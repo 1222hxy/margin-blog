@@ -18,16 +18,19 @@ export function ArticleCoverField({ cover, apply, clear }: Props) {
   const svg = useMemo(() => generateCover(options), [options]);
   const image = useMemo(() => coverDataUrl(svg), [svg]);
   const patch = (part: Partial<CoverOptions>) =>
-    setOptions((o) => ({ ...o, ...part }));
+    setOptions((o) => ({ ...o, ...part, version: 3 }));
   useEffect(() => {
     if (!cover) return;
     const controller = new AbortController();
     void fetch(cover, { signal: controller.signal })
       .then((r) => r.text())
       .then((text) => {
-        const match = text.match(/<desc>studio-gradient-v2:(\d+)<\/desc>/);
+        const match = text.match(/<desc>studio-gradient-v([23]):(\d+)<\/desc>/);
         if (!match || controller.signal.aborted) return;
-        const next = { seed: Number(match[1]) };
+        const next: CoverOptions = {
+          seed: Number(match[2]),
+          version: match[1] === "2" ? 2 : 3,
+        };
         generateCover(next);
         setOptions(next);
       })

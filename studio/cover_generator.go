@@ -89,12 +89,12 @@ func isGeneratedCover(data []byte) bool {
 	if len(data) > 32<<10 {
 		return false
 	}
-	if m := generatorV2Marker.FindSubmatch(data); len(m) == 2 {
-		seed, err := strconv.ParseInt(string(m[1]), 10, 64)
+	if m := generatorSeedMarker.FindSubmatch(data); len(m) == 3 {
+		seed, err := strconv.ParseInt(string(m[2]), 10, 64)
 		if err != nil {
 			return false
 		}
-		svg, err := generateCover(CoverOptions{Seed: seed})
+		svg, err := generateCover(CoverOptions{Seed: seed, Version: coverNumber(string(m[1]))})
 		return err == nil && bytes.Equal([]byte(svg), data)
 	}
 	m := generatorMarker.FindSubmatch(data)
@@ -114,15 +114,22 @@ func (s *Studio) StoreGeneratedCover(o CoverOptions) (string, error) {
 }
 
 type CoverOptions struct {
-	Seed int64 `json:"seed"`
+	Version int   `json:"version,omitempty"`
+	Seed    int64 `json:"seed"`
 }
 
-var generatorV2Marker = regexp.MustCompile(`<desc>studio-gradient-v2:(\d+)</desc>`)
+var generatorSeedMarker = regexp.MustCompile(`<desc>studio-gradient-v([23]):(\d+)</desc>`)
 var coverColorPattern = regexp.MustCompile(`(?i)#[0-9a-f]{6}`)
 var coverAxisPattern = regexp.MustCompile(`(<linearGradient id="base" )x1="[^"]+" y1="[^"]+" x2="[^"]+" y2="[^"]+"`)
 var coverTitlePattern = regexp.MustCompile(`<title id="title">[^<]+</title>`)
 
 func generateCover(o CoverOptions) (string, error) {
+	if o.Version == 0 || o.Version == 3 {
+		return renderCoverV3(o.Seed)
+	}
+	if o.Version != 2 {
+		return "", errors.New("不支持的封面版本")
+	}
 	if o.Seed < 0 || o.Seed > 2147483647 {
 		return "", errors.New("种子必须是 0 到 2147483647 的整数")
 	}

@@ -1,0 +1,131 @@
+{
+  "palettes": [
+    [
+      "#745ee6",
+      "#e4b0ee"
+    ],
+    [
+      "#ed873b",
+      "#4663b5"
+    ],
+    [
+      "#627ce5",
+      "#f4abc9"
+    ],
+    [
+      "#417597",
+      "#bbddc9"
+    ],
+    [
+      "#bf7489",
+      "#ffd39d"
+    ],
+    [
+      "#444d92",
+      "#b8abdf"
+    ],
+    [
+      "#508eac",
+      "#f0bfaa"
+    ],
+    [
+      "#7f65b8",
+      "#eaa896"
+    ],
+    [
+      "#3e737f",
+      "#a0c6e8"
+    ],
+    [
+      "#9865a4",
+      "#edbecb"
+    ]
+  ],
+  "params": {
+    "turn": [
+      -42,
+      42
+    ],
+    "flip": [
+      0,
+      1
+    ],
+    "w": [
+      0,
+      13
+    ],
+    "shade": [
+      4,
+      17
+    ],
+    "tint": [
+      12,
+      30
+    ],
+    "mix": [
+      30,
+      61
+    ],
+    "cx": [
+      -58,
+      106
+    ],
+    "cy": [
+      190,
+      340
+    ],
+    "arch": [
+      -223,
+      194
+    ],
+    "swing": [
+      -153,
+      185
+    ],
+    "rise": [
+      -85,
+      79
+    ],
+    "mouth": [
+      50,
+      135
+    ],
+    "tip": [
+      5,
+      24
+    ],
+    "lift": [
+      8,
+      32
+    ],
+    "feather": [
+      11,
+      33
+    ],
+    "bloom": [
+      30,
+      63
+    ],
+    "haloX": [
+      36,
+      424
+    ],
+    "haloY": [
+      -20,
+      130
+    ],
+    "noise": [
+      1,
+      65535
+    ],
+    "grain": [
+      9,
+      17
+    ],
+    "shelf": [
+      58,
+      136
+    ]
+  },
+  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1080\" height=\"1080\" viewBox=\"0 0 512 512\" role=\"img\" aria-labelledby=\"title\">\n<title id=\"title\">Gradient {seed}</title><desc>studio-gradient-v3:{seed}</desc>\n<defs>\n  <linearGradient id=\"ground\" gradientUnits=\"userSpaceOnUse\" x1=\"{cx}\" y1=\"-60\" x2=\"475\" y2=\"550\"><stop stop-color=\"{a}\"/><stop offset=\".46\" stop-color=\"{mid}\"/><stop offset=\"1\" stop-color=\"{b}\"/></linearGradient>\n  <linearGradient id=\"upper\" gradientUnits=\"userSpaceOnUse\" x1=\"90\" y1=\"-20\" x2=\"410\" y2=\"380\"><stop stop-color=\"{deep}\"/><stop offset=\".58\" stop-color=\"{a}\"/><stop offset=\"1\" stop-color=\"{mid}\"/></linearGradient>\n  <linearGradient id=\"light\" gradientUnits=\"userSpaceOnUse\" x1=\"-110\" y1=\"120\" x2=\"615\" y2=\"300\"><stop stop-color=\"{shine}\" stop-opacity=\".88\"/><stop offset=\".55\" stop-color=\"{b}\" stop-opacity=\".69\"/><stop offset=\"1\" stop-color=\"{mid}\" stop-opacity=\".12\"/></linearGradient>\n  <radialGradient id=\"air\"><stop stop-color=\"{pale}\" stop-opacity=\".72\"/><stop offset=\"1\" stop-color=\"{pale}\" stop-opacity=\"0\"/></radialGradient>\n  <linearGradient id=\"bank\" gradientUnits=\"userSpaceOnUse\" x1=\"-40\" y1=\"360\" x2=\"605\" y2=\"480\"><stop stop-color=\"{shine}\" stop-opacity=\".61\"/><stop offset=\".69\" stop-color=\"{b}\" stop-opacity=\".19\"/><stop offset=\"1\" stop-color=\"{b}\" stop-opacity=\"0\"/></linearGradient>\n  <filter id=\"wide\" x=\"-260\" y=\"-260\" width=\"1032\" height=\"1032\" filterUnits=\"userSpaceOnUse\"><feGaussianBlur stdDeviation=\"{bloom}\"/></filter>\n  <filter id=\"edge\" x=\"-260\" y=\"-260\" width=\"1032\" height=\"1032\" filterUnits=\"userSpaceOnUse\"><feGaussianBlur stdDeviation=\"{feather}\"/></filter>\n  <filter id=\"grain\" x=\"0%\" y=\"0%\" width=\"100%\" height=\"100%\" color-interpolation-filters=\"sRGB\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".68\" numOctaves=\"3\" seed=\"{noise}\"/><feColorMatrix type=\"saturate\" values=\"0\"/></filter>\n</defs>\n<g transform=\"rotate({angle} 256 256)\">\n  <path d=\"M-240 -240H752V752H-240Z\" fill=\"url(#ground)\"/>\n  <path d=\"M-240 -240H752V{end} C422 {c2} 30 {c1} -240 {cy}Z\" fill=\"url(#upper)\" filter=\"url(#wide)\"/>\n  <ellipse cx=\"{haloX}\" cy=\"{haloY}\" rx=\"368\" ry=\"214\" fill=\"url(#air)\"/>\n  <path d=\"M-240 {cy} C30 {c1} 422 {c2} 752 {end} C422 {b2} 30 {b1} -240 {startB}Z\" fill=\"url(#light)\" filter=\"url(#edge)\"/>\n  <path d=\"M-240 {bank0} C30 {bank1} 422 {bank2} 752 {bank3} V752 H-240Z\" fill=\"url(#bank)\" filter=\"url(#edge)\"/>\n</g>\n<rect width=\"512\" height=\"512\" filter=\"url(#grain)\" opacity=\"{grain}%\" style=\"mix-blend-mode:soft-light\"/>\n</svg>"
+}
