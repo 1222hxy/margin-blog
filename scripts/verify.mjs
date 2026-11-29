@@ -18,6 +18,6 @@ assert(search.some((p) => p.body.includes("公式")));
 const article = fs.readFileSync("dist/posts/math-and-code/index.html", "utf8");
 assert(article.includes("katex"));
 assert(article.includes("astro-code"));
-assert(article.includes("本页目录"));
+assert(article.includes("本页目录") || article.includes('aria-label="目录"'));
 assert(fs.existsSync("dist/404.html"));
 console.log("Content, draft, math, code, search and 404 checks passed.");

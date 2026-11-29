@@ -1,88 +1,81 @@
 ---
-import Directory from "../themes/yhklab/Directory.astro";
 import OpenAIShell from "../themes/openai/studio/Shell.astro";
 import { studioSite } from "../lib/studio-site";
-import { studioManifest } from "../lib/studio-templates";
 
 const site = await studioSite();
-const useOpenAI =
-  studioManifest.defaults?.list === "openai" ||
-  site.pages.find((p) => p.kind === "home")?.template === "openai";
 ---
 
-{
-  useOpenAI ? (
-    <OpenAIShell
-      title="站内搜索"
-      description="按标题、摘要或标签检索全站公开文章"
-      navigation={site.navigation}
-      currentPath="/search/"
-    >
-      <section class="oa-container oa-list-header">
-        <h1 class="oa-h1">站内搜索</h1>
-        <p class="oa-list-header-desc">
-          输入关键词即时检索标题、摘要、标签与正文内容，也可随时按 ⌘K 唤起快捷搜索。
-        </p>
-        <div style="margin-top: 2rem; max-width: 42rem;">
-          <input
-            id="oa-page-search-input"
-            type="search"
-            placeholder="输入关键词…"
-            autocomplete="off"
-            style="width:100%;height:3rem;padding:0 1.25rem;border-radius:9999px;border:1px solid var(--color-primary-12);background:var(--color-background);color:var(--color-primary-100);font-size:1rem;outline:none;"
-          />
-          <p
-            id="oa-page-search-count"
-            class="oa-p2"
-            style="margin-top:0.85rem;color:var(--color-primary-60);"
-            aria-live="polite"
-          />
-        </div>
-        <div
-          id="oa-page-search-list"
-          class="oa-cards-grid"
-          data-view="list"
-          style="margin-top:1.75rem;"
-        />
-      </section>
-      <script is:inline>
-        (() => {
-          const input = document.getElementById("oa-page-search-input");
-          const countEl = document.getElementById("oa-page-search-count");
-          const listEl = document.getElementById("oa-page-search-list");
-          let items = [];
-          const esc = (s) =>
-            String(s ?? "")
-              .replace(/&/g, "&amp;")
-              .replace(/</g, "&lt;")
-              .replace(/>/g, "&gt;")
-              .replace(/"/g, "&quot;");
-          const render = () => {
-            const q = (input?.value || "").trim().toLowerCase();
-            const terms = q ? q.split(/\s+/) : [];
-            const hits = !terms.length
-              ? items
-              : items.filter((it) => {
-                  const hay = [
-                    it.title,
-                    it.description,
-                    (it.tags || []).join(" "),
-                    it.body || "",
-                  ]
-                    .join(" ")
-                    .toLowerCase();
-                  return terms.every((t) => hay.includes(t));
-                });
-            if (countEl) {
-              countEl.textContent = q
-                ? `找到 ${hits.length} 篇相关文章`
-                : `共 ${hits.length} 篇公开文章`;
-            }
-            if (listEl) {
-              listEl.innerHTML = hits.length
-                ? hits
-                    .map(
-                      (it) => `
+<OpenAIShell
+  title="站内搜索"
+  description="按标题、摘要或标签检索全站公开文章"
+  navigation={site.navigation}
+  currentPath="/search/"
+>
+  <section class="oa-container oa-list-header">
+    <h1 class="oa-h1">站内搜索</h1>
+    <p class="oa-list-header-desc">
+      输入关键词即时检索标题、摘要、标签与正文内容，也可随时按 ⌘K 唤起快捷搜索。
+    </p>
+    <div style="margin-top: 2rem; max-width: 42rem;">
+      <input
+        id="oa-page-search-input"
+        type="search"
+        placeholder="输入关键词…"
+        autocomplete="off"
+        style="width:100%;height:3rem;padding:0 1.25rem;border-radius:9999px;border:1px solid var(--color-primary-12);background:var(--color-background);color:var(--color-primary-100);font-size:1rem;outline:none;"
+      />
+      <p
+        id="oa-page-search-count"
+        class="oa-p2"
+        style="margin-top:0.85rem;color:var(--color-primary-60);"
+        aria-live="polite"
+      />
+    </div>
+    <div
+      id="oa-page-search-list"
+      class="oa-cards-grid"
+      data-view="list"
+      style="margin-top:1.75rem;"
+    />
+  </section>
+  <script is:inline>
+    (() => {
+      const input = document.getElementById("oa-page-search-input");
+      const countEl = document.getElementById("oa-page-search-count");
+      const listEl = document.getElementById("oa-page-search-list");
+      let items = [];
+      const esc = (s) =>
+        String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      const render = () => {
+        const q = (input?.value || "").trim().toLowerCase();
+        const terms = q ? q.split(/\s+/) : [];
+        const hits = !terms.length
+          ? items
+          : items.filter((it) => {
+              const hay = [
+                it.title,
+                it.description,
+                (it.tags || []).join(" "),
+                it.body || "",
+              ]
+                .join(" ")
+                .toLowerCase();
+              return terms.every((t) => hay.includes(t));
+            });
+        if (countEl) {
+          countEl.textContent = q
+            ? `找到 ${hits.length} 篇相关文章`
+            : `共 ${hits.length} 篇公开文章`;
+        }
+        if (listEl) {
+          listEl.innerHTML = hits.length
+            ? hits
+                .map(
+                  (it) => `
                 <article class="oa-card">
                   <a class="oa-card-link" href="${esc(it.url)}">
                     <div>
@@ -95,23 +88,19 @@ const useOpenAI =
                     <span class="oa-card-list-arrow" aria-hidden="true">↗</span>
                   </a>
                 </article>`,
-                    )
-                    .join("")
-                : `<div class="oa-empty-state"><p>没有找到匹配的文章。</p></div>`;
-            }
-          };
-          fetch("/search.json")
-            .then((r) => (r.ok ? r.json() : []))
-            .then((data) => {
-              items = data;
-              render();
-            })
-            .catch(() => render());
-          input?.addEventListener("input", render);
-        })();
-      </script>
-    </OpenAIShell>
-  ) : (
-    <Directory title="站内搜索" description="按标题或简介查找本站内容。" search />
-  )
-}
+                )
+                .join("")
+            : `<div class="oa-empty-state"><p>没有找到匹配的文章。</p></div>`;
+        }
+      };
+      fetch("/search.json")
+        .then((r) => (r.ok ? r.json() : []))
+        .then((data) => {
+          items = data;
+          render();
+        })
+        .catch(() => render());
+      input?.addEventListener("input", render);
+    })();
+  </script>
+</OpenAIShell>

@@ -1,6 +1,7 @@
 ---
 import Seo from "../../../components/StudioSeoHead.astro";
 import { site } from "../../../config";
+import { published } from "../../../lib/content";
 import type { NavigationItem } from "../../../../shared/site-map";
 import mathStyle from "katex/dist/katex.min.css?url";
 import studioStyle from "./studio.css?url";
@@ -30,7 +31,8 @@ const {
 } = Astro.props;
 
 const navItems = navigation && navigation.length > 0 ? navigation : getSiteNavigation();
-const megaPanels = getNavMegaPanels(navItems);
+const activeTags = new Set((await published()).flatMap((p) => p.data.tags));
+const megaPanels = getNavMegaPanels(navItems, activeTags);
 const footerColumns = getFooterColumns(navItems);
 const brandLabel = site.title.includes("·") ? "YhkLab" : site.title;
 const year = new Date().getFullYear();

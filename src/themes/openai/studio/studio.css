@@ -26,7 +26,7 @@
   --color-tertiary-100: #f1f1f1;
   --color-surface-elevated: #ffffff;
   --color-header-bg: rgba(255, 255, 255, 0.96);
-  --color-code-bg: #f6f6f6;
+  --color-code-bg: #ffffff;
   --color-backdrop: rgba(0, 0, 0, 0.42);
 
   /* Official OpenAI Radii */
@@ -1703,6 +1703,10 @@ blockquote {
   font-family: var(--font-mono);
   font-size: 0.875rem;
   line-height: 1.6;
+}
+
+.oa-prose pre code {
+  font-family: inherit;
 }
 
 .oa-code-wrap pre {

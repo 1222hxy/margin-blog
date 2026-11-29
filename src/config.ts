@@ -23,10 +23,9 @@ export const site = {
   } satisfies FontPreferences,
   defaultLayout: "standard" as (typeof layouts)[number],
   navigation: [
-    { label: "文章", href: "/posts/" },
+    { label: "文章", href: "/archive/" },
     { label: "项目", href: "/projects/" },
-    { label: "归档", href: "/archive/" },
-    { label: "关于", href: "/about/" },
+    { label: "搜索", href: "/search/" },
   ],
   social: [{ label: "RSS ↗", href: "/rss.xml" }],
 };

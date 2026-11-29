@@ -1,1 +1,0 @@
-/* Analytics disabled in the nonofficial reproduction. */

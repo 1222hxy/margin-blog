@@ -15,10 +15,7 @@
     "prebuild": "npm run content:generate && npm run fonts:build",
     "predev": "npm run content:generate && npm run fonts:build",
     "content:generate": "node scripts/generate-tsx.mjs",
-    "precheck": "npm run content:generate",
-    "theme:extract": "node scripts/extract-openai-theme.mjs",
-    "theme:verify": "node scripts/verify-openai-exact.mjs && node scripts/verify-openai-theme.mjs",
-    "theme:export": "node scripts/export-openai-theme.mjs"
+    "precheck": "npm run content:generate"
   },
   "keywords": [],
   "author": "",

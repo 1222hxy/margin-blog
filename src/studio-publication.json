@@ -10,7 +10,7 @@
   "packages": {},
   "siteMap": {
     "version": 1,
-    "retireLegacy": true,
+    "retireLegacy": false,
     "nodes": [
       {
         "id": "home",

@@ -1,8 +1,6 @@
 ---
-import Directory from "../../themes/yhklab/Directory.astro";
 import OpenAIList from "../../themes/openai/studio/List.astro";
 import { studioSite } from "../../lib/studio-site";
-import { studioManifest } from "../../lib/studio-templates";
 
 export async function getStaticPaths() {
   const site = await studioSite();
@@ -14,28 +12,19 @@ export async function getStaticPaths() {
         .filter((p) => p.data.tags.includes(tag))
         .map(site.present),
       navigation: site.navigation,
-      homeTemplate: site.pages.find((p) => p.kind === "home")?.template,
     },
   }));
 }
 
-const { tag, entries, navigation, homeTemplate } = Astro.props;
+const { tag, entries, navigation } = Astro.props;
 const tags = [...new Set(entries.flatMap((p) => p.tags))];
-const useOpenAI =
-  studioManifest.defaults?.list === "openai" || homeTemplate === "openai";
 ---
 
-{
-  useOpenAI ? (
-    <OpenAIList
-      posts={entries}
-      tags={tags}
-      title={tag}
-      description={`带有「${tag}」标签的全部公开文章`}
-      navigation={navigation}
-      currentPath={`/tags/${encodeURIComponent(tag)}/`}
-    />
-  ) : (
-    <Directory title={tag} description="按文章标签查看" entries={entries} />
-  )
-}
+<OpenAIList
+  posts={entries}
+  tags={tags}
+  title={tag}
+  description={`带有「${tag}」标签的全部公开文章`}
+  navigation={navigation}
+  currentPath={`/tags/${encodeURIComponent(tag)}/`}
+/>

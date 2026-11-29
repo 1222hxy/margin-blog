@@ -1,4 +1,0 @@
----
-import Directory from '../themes/yhklab/Directory.astro';
----
-<Directory title="YhkLab" description="研究、产品与生活记录。" />

@@ -381,6 +381,7 @@ const authorName =
       // 5. Enhance static code blocks with language label & copy button (skip astro-island)
       if (body) {
         body.querySelectorAll("pre").forEach((pre) => {
+          if (!pre.hasAttribute("tabindex")) pre.setAttribute("tabindex", "0");
           if (pre.closest("astro-island") || pre.parentElement?.classList.contains("oa-code-wrap"))
             return;
           const wrap = document.createElement("div");

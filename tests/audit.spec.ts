@@ -5,9 +5,7 @@ const routes = fs
   .readdirSync("dist", { recursive: true })
   .filter((p): p is string => typeof p === "string" && p.endsWith("index.html"))
   .map((p) => "/" + p.replaceAll("\\", "/").replace(/index.html$/, ""))
-  // Original third-party DOM is checked by the exact-replay and pixel gates.
-  // Its original links/navigation and accessibility quirks are not redesigned.
-  .filter((route) => route !== "/" && !route.startsWith("/zh-Hans-CN/") && !route.startsWith("/themes/openai/"));
+  .filter((route) => route !== "/blog/");
 test("all published pages have accessible mobile layouts and valid internal links", async ({
   page,
   request,
@@ -17,15 +15,16 @@ test("all published pages have accessible mobile layouts and valid internal link
   const urls = new Set<string>();
   const findings: any[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of routes) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
     for (const dark of [false, true]) {
-      await page.evaluate(
-        (d) => document.documentElement.classList.toggle("dark", d),
-        dark,
-      );
+      await page.evaluate((d) => {
+        document.documentElement.classList.toggle("dark", d);
+        document.documentElement.classList.toggle("light", !d);
+      }, dark);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

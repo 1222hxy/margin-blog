@@ -30,7 +30,10 @@ const DEFAULT_SUMMARIES: Record<string, string> = {
   life: "散步、阅读与日常片段，为思考保留一点余地。",
 };
 
-export function getNavMegaPanels(nav: NavigationItem[]): NavMegaPanel[] {
+export function getNavMegaPanels(
+  nav: NavigationItem[],
+  activeTags?: ReadonlySet<string>,
+): NavMegaPanel[] {
   const map = (publication as { siteMap?: SiteMap }).siteMap;
   const nodeById = new Map((map?.nodes ?? []).map((n) => [n.id, n]));
 
@@ -44,6 +47,7 @@ export function getNavMegaPanels(nav: NavigationItem[]): NavMegaPanel[] {
     const seenTags = new Set<string>();
     const tagLinks = (node?.tags ?? [])
       .filter((t) => {
+        if (activeTags && !activeTags.has(t)) return false;
         const key = t.toLowerCase();
         if (seenTags.has(key)) return false;
         seenTags.add(key);

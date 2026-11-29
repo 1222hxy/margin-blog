@@ -8,8 +8,8 @@ const article = {
   description:
     "告别快照字符串替换与 Flight 字节流劫持，用纯 Astro、精确 Fluid Type Scale 与双模式设计系统还原极简克制的官网视觉。",
   date: "2026-11-22T08:00:00.000Z",
-  tags: ["设计系统", "研究", "技术"],
-  section: "研究",
+  tags: ["技术", "数学", "设计"],
+  section: "技术",
   author: "YhkLab",
 };
 
@@ -105,7 +105,7 @@ const structuredData = JSON.stringify({
     静态代码块自动附加顶部语言栏与一键复制按钮，并原生支持亮暗双主题语法高亮；数据表格在窄屏下自动横向滚动，避免撑破布局。
   </p>
 
-  <pre data-language="ts"><code>{`export function fluidScale(minRem: number, maxRem: number): string {
+  <pre data-language="ts" tabindex="0"><code>{`export function fluidScale(minRem: number, maxRem: number): string {
   const delta = maxRem - minRem;
   return \`clamp(\${minRem}rem, calc(\${minRem}rem + \${delta} * ((100vw - 23.4375rem) / 66.5625)), \${maxRem}rem)\`;
 }`}</code></pre>

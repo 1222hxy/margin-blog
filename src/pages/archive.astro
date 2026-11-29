@@ -1,32 +1,17 @@
 ---
-import Directory from "../themes/yhklab/Directory.astro";
 import OpenAIList from "../themes/openai/studio/List.astro";
 import { studioSite } from "../lib/studio-site";
-import { studioManifest } from "../lib/studio-templates";
 
 const site = await studioSite();
 const posts = site.posts.map(site.present);
 const tags = [...new Set(posts.flatMap((p) => p.tags))];
-const useOpenAI =
-  studioManifest.defaults?.list === "openai" ||
-  site.pages.find((p) => p.kind === "home")?.template === "openai";
 ---
 
-{
-  useOpenAI ? (
-    <OpenAIList
-      posts={posts}
-      tags={tags}
-      title="全部文章"
-      description="按发布日期排列的全站文章归档"
-      navigation={site.navigation}
-      currentPath="/archive/"
-    />
-  ) : (
-    <Directory
-      title="全部文章"
-      description="按发布日期排列"
-      entries={posts}
-    />
-  )
-}
+<OpenAIList
+  posts={posts}
+  tags={tags}
+  title="全部文章"
+  description="按发布日期排列的全站文章归档"
+  navigation={site.navigation}
+  currentPath="/archive/"
+/>
