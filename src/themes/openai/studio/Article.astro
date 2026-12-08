@@ -296,6 +296,11 @@ const authorName =
     <img id="oa-lightbox-img" src="" alt="" />
   </div>
 
+  <script>
+    import { enhanceMermaid } from "../../../scripts/mermaid";
+    const article = document.getElementById("article-body");
+    if (article) enhanceMermaid(article);
+  </script>
   <script is:inline>
     (() => {
       const body = document.getElementById("article-body");
@@ -390,6 +395,8 @@ const authorName =
             pre.getAttribute("data-language") ||
             pre.querySelector("code")?.className.match(/language-(\S+)/)?.[1] ||
             "code";
+          // Mermaid is handled by the shared lazy renderer, not a code toolbar.
+          if (lang === "mermaid") return;
           const bar = document.createElement("div");
           bar.className = "oa-code-bar";
           const label = document.createElement("span");

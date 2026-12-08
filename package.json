@@ -10,12 +10,14 @@
     "preview": "astro preview --host 127.0.0.1",
     "deploy": "npm run build && wrangler deploy",
     "test:content": "node scripts/verify.mjs",
-    "test": "playwright test",
+    "test": "npm run test:browser",
     "fonts:build": "python scripts/subset-fonts.py",
     "prebuild": "npm run content:generate && npm run fonts:build",
     "predev": "npm run content:generate && npm run fonts:build",
     "content:generate": "node scripts/generate-tsx.mjs",
-    "precheck": "npm run content:generate"
+    "precheck": "npm run content:generate",
+    "pretest": "npm run build",
+    "test:browser": "playwright test"
   },
   "keywords": [],
   "author": "",

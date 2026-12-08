@@ -763,7 +763,8 @@ blockquote {
   -webkit-backdrop-filter: blur(8px);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s var(--ease-curve-c), visibility 0.2s;
+  /* Visibility must switch immediately so focus() works on the opening frame. */
+  transition: opacity 0.2s var(--ease-curve-c);
 }
 
 .oa-search-modal[data-open="true"] {
@@ -2026,3 +2027,11 @@ blockquote {
     scroll-behavior: auto !important;
   }
 }
+
+/* Mermaid SVGs stay scrollable rather than overflowing narrow articles. */
+.oa-prose .mermaid-diagram {
+  overflow: auto;
+  margin-block: 1.5rem;
+  padding: 1rem;
+}
+.oa-prose .mermaid-diagram svg { max-width: 100%; height: auto; }

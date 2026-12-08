@@ -23,7 +23,8 @@ jobs:
       - run: node scripts/verify-site-map-build.mjs
       - run: npm run test:content
       - run: npx playwright install --with-deps chromium
-      - run: npm test
+      # The build above is also the artifact audited by Playwright.
+      - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

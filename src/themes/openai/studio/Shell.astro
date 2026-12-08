@@ -548,6 +548,10 @@ const year = new Date().getFullYear();
         let indexPromise = null;
         let activeIdx = -1;
         let currentHits = [];
+        let searchRevision = 0;
+        let searchOpener = null;
+        let backgroundInert = [];
+        let previousOverflow = "";
 
         const esc = (s) =>
           String(s ?? "")
@@ -559,8 +563,18 @@ const year = new Date().getFullYear();
         const loadIndex = () => {
           if (!indexPromise) {
             indexPromise = fetch("/search.json")
-              .then((r) => (r.ok ? r.json() : []))
-              .catch(() => []);
+              .then((r) => {
+                if (!r.ok) throw new Error("Search index unavailable");
+                return r.json();
+              })
+              .then((data) => {
+                if (!Array.isArray(data)) throw new Error("Invalid search index");
+                return data;
+              })
+              .catch((error) => {
+                indexPromise = null;
+                throw error;
+              });
           }
           return indexPromise;
         };
@@ -594,8 +608,31 @@ const year = new Date().getFullYear();
         };
 
         const runSearch = async () => {
-          const data = await loadIndex();
+          const revision = ++searchRevision;
           const q = (input?.value || "").trim().toLowerCase();
+          currentHits = [];
+          activeIdx = -1;
+          if (resultsEl) {
+            resultsEl.setAttribute("aria-busy", "true");
+            resultsEl.innerHTML = '<div class="oa-search-empty" role="status">正在加载…</div>';
+          }
+          let data;
+          try {
+            data = await loadIndex();
+          } catch {
+            if (revision !== searchRevision) return;
+            if (resultsEl) {
+              resultsEl.removeAttribute("aria-busy");
+              resultsEl.innerHTML = '<div class="oa-search-empty" role="status">搜索暂时无法加载，请重试。 <button type="button" class="oa-pill" data-search-retry>重试</button></div>';
+              resultsEl.querySelector("[data-search-retry]")?.addEventListener("click", () => {
+                input?.focus();
+                void runSearch();
+              });
+            }
+            return;
+          }
+          if (revision !== searchRevision) return;
+          resultsEl?.removeAttribute("aria-busy");
           if (!q) {
             renderHits(data.slice(0, 8), "");
             return;
@@ -618,19 +655,49 @@ const year = new Date().getFullYear();
         };
 
         const setSearch = (open) => {
-          if (!modal) return;
+          if (!modal || (modal.dataset.open === "true") === open) return;
           if (open) {
+            searchOpener = document.activeElement;
             setDrawer(false);
             closeMega();
+            previousOverflow = document.body.style.overflow;
+            backgroundInert = [...document.body.children]
+              .filter((el) => el !== modal && el instanceof HTMLElement)
+              .map((el) => [el, el.inert]);
+            backgroundInert.forEach(([el]) => { el.inert = true; });
           }
           modal.dataset.open = String(open);
           modal.setAttribute("aria-hidden", String(!open));
-          document.body.style.overflow = open ? "hidden" : "";
+          document.body.style.overflow = open ? "hidden" : previousOverflow;
           if (open) {
-            runSearch();
-            setTimeout(() => input?.focus(), 20);
+            void runSearch();
+            input?.focus();
+          } else {
+            ++searchRevision;
+            backgroundInert.forEach(([el, wasInert]) => { el.inert = wasInert; });
+            backgroundInert = [];
+            if (searchOpener instanceof HTMLElement && searchOpener.isConnected) {
+              searchOpener.focus();
+            }
           }
         };
+
+        modal?.addEventListener("keydown", (e) => {
+          if (e.key !== "Tab" || modal.dataset.open !== "true") return;
+          const focusable = [...modal.querySelectorAll(
+            'a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]',
+          )].filter((el) => el.getClientRects().length > 0);
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (!first) return;
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        });
 
         document
           .getElementById("oa-search-open")

@@ -13,3 +13,11 @@ PingFang WOFF2 fonts converted from https://github.com/shenweiyan/PingFangSC-Fon
 
 MiSans Simplified Chinese: https://hyperos.mi.com/font/zh/ ; license in public/fonts/MiSans-LICENSE.pdf. Web subsets retain glyph shapes and name/copyright tables.
 OPPO Sans 4.0: supplied by the site owner from https://www.coloros.com/article/A00000074/ ; web subset with modification permission stated by the site owner; original font retained in assets/font-sources, license in public/fonts/OPPO-LICENSE.txt.
+
+OpenAI-style templates under src/themes/openai are unofficial and do not imply
+endorsement or affiliation. Font assets under public/fonts/openai-sans identify
+as OpenAI Sans / OpenAI Sans SC. No redistribution license for those files is
+included in this repository; they are not covered by this project's MIT license.
+Reusers must establish applicable permission or replace them with appropriately
+licensed fonts. This notice records the repository's current assets, not a grant
+of rights from OpenAI.
